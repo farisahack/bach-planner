@@ -1,0 +1,2850 @@
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Saudia's Bach Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --sage:#6f8f72;
+      --sage-deep:#597a5d;
+      --sage-mist:#eef3ed;
+      --matcha:#8aa86f;
+      --matcha-light:#e3edd7;
+      --matcha-deep:#5d7a4e;
+      --pink:#eed6df;
+      --pink-soft:#f9edf1;
+      --cream:#fffaf3;
+      --gold:#c2a15b;
+      --gold-soft:#f3ead6;
+      --ink:#2f332f;
+      --card:#ffffff;
+      --muted:#6d746d;
+      --line:#e9e6de;
+      --danger:#b3564f;
+      --display:'Fraunces',Georgia,serif;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      background:var(--cream);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+    }
+    .app{max-width:760px;margin:auto;padding:14px 14px 96px}
+
+    /* ---------- hero ---------- */
+    .hero{
+      background:
+        radial-gradient(120% 90% at 100% 0%, var(--gold-soft) 0%, transparent 45%),
+        linear-gradient(160deg, var(--pink-soft) 0%, var(--matcha-light) 100%);
+      border:1px solid var(--line);
+      border-radius:26px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::after{
+      content:'\01f375';
+      position:absolute;top:-6px;right:-4px;font-size:70px;opacity:.13;transform:rotate(16deg);
+      pointer-events:none;
+    }
+    .eyebrow{
+      font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--matcha-deep);
+      text-transform:uppercase;
+    }
+    h1{font-family:var(--display);font-weight:600;font-size:28px;margin:2px 0 0;letter-spacing:-.01em}
+    .sub{color:var(--muted);font-size:14px;margin-top:2px}
+    .hero-row{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+    .hero-left{flex:1;min-width:0}
+    .countdown{
+      display:inline-flex;align-items:baseline;gap:6px;
+      background:#ffffffcc;border:1px solid var(--gold-soft);
+      border-radius:999px;padding:6px 14px;
+    }
+    .countdown strong{font-family:var(--display);font-size:22px;color:var(--matcha-deep)}
+    .countdown span{font-size:12px;color:var(--muted);font-weight:600}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+      background:#ffffffd9;border-radius:999px;padding:6px 12px;
+      font-size:12.5px;font-weight:700;color:var(--sage-deep);text-decoration:none;
+    }
+    .hello{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+    .hello .switch{
+      background:none;border:0;color:var(--matcha-deep);font-size:12px;font-weight:700;
+      text-decoration:underline;padding:4px;
+    }
+
+    /* matcha readiness meter \002014 the signature */
+    .meter{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px}
+    .glass{
+      width:52px;height:86px;border-radius:12px 12px 18px 18px;
+      border:2.5px solid #ffffffee;background:#ffffff8a;
+      box-shadow:inset 0 0 0 1px var(--line);
+      position:relative;overflow:hidden;
+    }
+    .fill{
+      position:absolute;left:0;right:0;bottom:0;height:0%;
+      background:linear-gradient(180deg, #b6cf97 0%, var(--matcha) 60%, #7a9a5f 100%);
+      transition:height .9s cubic-bezier(.34,1.3,.5,1);
+    }
+    .fill::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:7px;
+      background:#f2f7e9cc;border-radius:0 0 50% 50%/0 0 100% 100%;
+    }
+    .meter b{font-family:var(--display);font-size:15px;color:var(--matcha-deep)}
+    .meter span{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+
+    /* ---------- cards / layout ---------- */
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:0 1px 3px #2f332f0a}
+    .kpi{cursor:pointer}
+    .kpi span{font-size:12px;color:var(--muted);font-weight:600}
+    .kpi strong{display:block;font-family:var(--display);font-size:24px;margin-top:2px}
+    .section{margin-top:18px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+    .section-head h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0}
+    .card{margin-bottom:10px;position:relative}
+    .card.hi{border-left:4px solid var(--gold)}
+    .nudge{
+      display:block;width:100%;margin-top:10px;text-align:left;
+      background:#fffdf6;border:1.5px dashed var(--gold);border-radius:14px;
+      padding:10px 13px;font-weight:700;font-size:13.5px;color:#8a6d2e;
+    }
+    .title{font-weight:700;font-size:15px;padding-right:34px}
+    .meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .pencil{
+      position:absolute;top:10px;right:10px;background:var(--sage-mist);border:0;
+      border-radius:10px;width:30px;height:30px;font-size:14px;color:var(--sage-deep);
+    }
+    .house{
+      background:linear-gradient(135deg,#fff, var(--gold-soft));
+    }
+    .house a{color:var(--sage-deep);font-weight:700}
+    details.card summary{
+      font-weight:700;font-size:15px;cursor:pointer;list-style:none;
+    }
+    details.card summary::-webkit-details-marker{display:none}
+    details.card summary::after{content:' \0025b8';color:var(--muted)}
+    details[open].card summary::after{content:' \0025be'}
+    .ll-row{
+      display:flex;gap:8px;align-items:baseline;padding:8px 0;
+      border-bottom:1px solid var(--line);font-size:13.5px;
+    }
+    .ll-row:last-child{border-bottom:0}
+    .ll-row a{color:var(--sage-deep);font-weight:700;word-break:break-all}
+    .ll-row .ctx{color:var(--muted);font-size:12px;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fold{margin-top:16px}
+    .fold summary{
+      cursor:pointer;list-style:none;font-weight:700;font-size:14px;color:var(--muted);
+      padding:10px 4px;display:flex;align-items:center;
+    }
+    .fold summary::-webkit-details-marker{display:none}
+    .fold summary::after{content:'\0025b8';margin-left:auto}
+    .fold[open] summary::after{content:'\0025be'}
+    .next-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+    .next-grid button{
+      border:1.5px solid var(--line);background:#fff;border-radius:16px;
+      padding:16px 10px;font-size:14px;font-weight:700;color:var(--ink);
+    }
+    .next-grid button:active{border-color:var(--matcha);background:var(--matcha-light)}
+    .qwrap{position:relative}
+    .qnum{
+      position:absolute;top:-7px;left:-5px;z-index:2;width:23px;height:23px;border-radius:50%;
+      background:var(--matcha-deep);color:#fff;font-size:12px;font-weight:800;
+      display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0003;
+    }
+    .seqchip{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:20px;height:20px;border-radius:50%;margin-right:7px;
+      background:var(--matcha-light);color:var(--matcha-deep);
+      font-size:11px;font-weight:800;vertical-align:-3px;
+    }
+
+    /* camp-flag day headers */
+    .day-head{
+      display:flex;align-items:center;gap:10px;margin:18px 0 10px;
+      font-family:var(--display);font-weight:600;font-size:16px;
+      border-radius:14px;padding:9px 13px;
+    }
+    .day-head small{
+      font-family:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+      opacity:.75;font-weight:600;margin-left:auto;
+    }
+
+    /* ---------- pills / chips ---------- */
+    .pill{
+      display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;
+      font-weight:600;background:var(--sage-mist);color:var(--sage-deep);margin-top:8px;margin-right:6px;
+    }
+    .pill.warn{background:var(--gold-soft);color:#8a6d2e}
+    .pill.late{background:#f6e3e1;color:var(--danger)}
+    .pill.done{background:var(--pink-soft);color:#a5647c}
+    .pill.ready{background:var(--matcha-light);color:var(--matcha-deep)}
+    .pill.hush{background:#efe6f2;color:#7d5a91}
+    .cat{
+      display:inline-block;border-radius:8px;padding:3px 8px;font-size:11px;
+      font-weight:700;letter-spacing:.02em;margin-top:8px;margin-right:6px;
+    }
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .filters button{
+      border:1px solid var(--line);background:#fff;color:var(--muted);
+      border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
+    }
+    .filters button.active{background:var(--sage);border-color:var(--sage);color:#fff}
+    .seg{
+      display:grid;grid-template-columns:1fr 1fr;background:var(--sage-mist);
+      border-radius:999px;padding:4px;margin-bottom:14px;
+    }
+    .seg button{
+      border:0;background:none;border-radius:999px;padding:8px;font-size:14px;
+      font-weight:700;color:var(--sage-deep);
+    }
+    .seg button.active{background:#fff;box-shadow:0 1px 4px #0000000f}
+
+    /* ---------- buttons ---------- */
+    button,select,input,textarea{font:inherit}
+    .btn{
+      border:0;border-radius:12px;padding:9px 13px;background:var(--sage);
+      color:#fff;font-weight:700;font-size:13px;
+    }
+    .btn.secondary{background:var(--sage-mist);color:var(--sage-deep)}
+    .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--muted)}
+    .btn.gold{background:var(--gold);color:#fff}
+    .btn.wa{background:#3fae6a;color:#fff}
+    .btn.danger-link{background:none;color:var(--danger);text-decoration:underline;font-weight:600}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .add-btn{
+      border:1px dashed var(--sage);background:#fff;color:var(--sage-deep);
+      border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;
+    }
+
+    /* ---------- voting ---------- */
+    .options{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .opt{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border:1.5px solid var(--line);background:#fff;border-radius:14px;
+      padding:10px 12px;font-size:14px;font-weight:600;text-align:left;color:var(--ink);
+    }
+    .opt .count{
+      background:var(--sage-mist);color:var(--sage-deep);border-radius:999px;
+      min-width:26px;text-align:center;padding:3px 8px;font-size:12px;font-weight:700;flex:none;
+    }
+    .opt.mine{border-color:var(--matcha);background:var(--matcha-light)}
+    .opt.mine .count{background:var(--matcha-deep);color:#fff}
+    .opt:disabled{opacity:.55}
+    .voters{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+    .final{
+      margin-top:10px;background:var(--gold-soft);border-radius:12px;
+      padding:9px 12px;font-size:13px;font-weight:700;color:#8a6d2e;
+    }
+
+    /* ---------- budget ---------- */
+    .money-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+    .b-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;
+    }
+    .b-row:last-child{border-bottom:0}
+    .b-row .who{font-weight:700}
+    .b-row .nums{text-align:right;font-size:13px;color:var(--muted)}
+    .owes{color:var(--danger);font-weight:700}
+    .back{color:var(--matcha-deep);font-weight:700}
+    .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+    /* ---------- snaps ---------- */
+    .snap-add{
+      width:100%;border:1.5px dashed var(--matcha);background:var(--matcha-light);
+      color:var(--matcha-deep);border-radius:18px;padding:16px;font-size:15px;
+      font-weight:700;margin-bottom:14px;
+    }
+    .snap-grid{column-count:2;column-gap:10px}
+    .snap{
+      break-inside:avoid;background:#fff;border:1px solid var(--line);
+      border-radius:16px;overflow:hidden;margin-bottom:10px;position:relative;
+    }
+    .snap img{width:100%;display:block;background:var(--sage-mist);min-height:90px}
+    .snap .cap{padding:9px 11px 11px;font-size:13px;line-height:1.4}
+    .snap .by{font-size:11.5px;color:var(--muted);margin-top:3px}
+    .snap .x{
+      position:absolute;top:7px;right:7px;width:26px;height:26px;border:0;
+      border-radius:50%;background:#2f332fb0;color:#fff;font-size:13px;line-height:1;
+    }
+
+    /* ---------- bottom nav ---------- */
+    .nav{
+      position:fixed;bottom:0;left:0;right:0;background:#fffffffa;
+      border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    .navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(6,1fr)}
+    .nav button{
+      background:none;border:0;color:#8b918b;border-radius:0;padding:9px 2px 8px;
+      font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;
+    }
+    .nav button .ico{font-size:19px;line-height:1;padding:3px 14px;border-radius:12px}
+    .nav button.active{color:var(--matcha-deep)}
+    .nav button.active .ico{background:var(--matcha-light)}
+
+    /* ---------- overlays ---------- */
+    .view{display:none}
+    .view.active{display:block}
+    .overlay{
+      position:fixed;inset:0;background:#2f332fb8;z-index:20;display:none;
+      align-items:flex-end;justify-content:center;
+    }
+    .overlay.open{display:flex}
+    .sheet{
+      background:var(--cream);width:min(760px,100%);max-height:88vh;overflow:auto;
+      border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+    .sheet h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0 0 14px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+    .field input,.field select,.field textarea{
+      width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+      background:#fff;font-size:15px;color:var(--ink);
+    }
+    .field textarea{min-height:72px;resize:vertical}
+    .sheet-actions{display:flex;gap:10px;margin-top:16px;align-items:center}
+    .sheet-actions .btn{flex:1;padding:12px}
+    .people-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+    .person{
+      border:1.5px solid var(--line);background:#fff;border-radius:16px;
+      padding:14px 10px;font-size:15px;font-weight:700;color:var(--ink);
+    }
+    .person:active{border-color:var(--matcha);background:var(--matcha-light)}
+    .person .pe{font-size:22px;display:block;margin-bottom:3px}
+    .person .pr{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+    .emoji-row,.swatch-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+    .emoji-row button{
+      border:1px solid var(--line);background:#fff;border-radius:10px;
+      width:38px;height:38px;font-size:19px;padding:0;
+    }
+    .swatch-row button{
+      border:2px solid transparent;border-radius:50%;width:32px;height:32px;padding:0;
+    }
+    .swatch-row button.sel{border-color:var(--ink)}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+
+    /* vote options with links */
+    .optwrap{display:flex;gap:8px;align-items:stretch}
+    .optwrap .opt{flex:1}
+    .optlink{
+      flex:none;display:flex;align-items:center;justify-content:center;
+      width:42px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+      text-decoration:none;font-size:16px;
+    }
+
+    /* multi-pick + checkoff chips */
+    .mchips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+    .mchip{
+      border:1.5px solid var(--line);background:#fff;border-radius:999px;
+      padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink);
+    }
+    .mchip.on{border-color:var(--matcha);background:var(--matcha-light);color:var(--matcha-deep)}
+    .crew{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .crew span{
+      border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;
+      background:var(--sage-mist);color:var(--muted);
+    }
+    .crew span.did{background:var(--matcha-light);color:var(--matcha-deep)}
+
+    /* option builder rows in the form */
+    .opt-row{display:flex;gap:8px;margin-bottom:8px}
+    .opt-row input{flex:1;min-width:0}
+    .opt-row input.lnk{flex:1.2}
+    .opt-row .rm{
+      flex:none;border:0;background:var(--pink-soft);color:#a5647c;
+      border-radius:10px;width:38px;font-size:15px;
+    }
+
+    /* calendar */
+    .cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .cal-top b{font-family:var(--display);font-size:17px;font-weight:600}
+    .cal-top button{border:1px solid var(--line);background:#fff;border-radius:10px;width:34px;height:34px;font-size:15px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+    .cal-dow{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;text-transform:uppercase}
+    .cal-day{
+      background:#fff;border:1px solid var(--line);border-radius:10px;
+      min-height:52px;padding:5px 3px;font-size:12.5px;font-weight:600;color:var(--ink);
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      cursor:pointer;
+    }
+    .cal-day:active{transform:scale(.94)}
+    .cal-day.has{font-weight:800}
+    .cal-day.blank{background:none;border:0;cursor:default}
+    .cal-day.today{border-color:var(--gold);border-width:2px}
+    .cal-day.sel{background:var(--matcha-light);border-color:var(--matcha)}
+    .cal-day.wknd{background:var(--pink-soft)}
+    .cal-dots{display:flex;gap:2.5px;flex-wrap:wrap;justify-content:center}
+    .cal-dots i{width:6px;height:6px;border-radius:50%;display:block}
+    .cal-legend{
+      display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+      margin-top:10px;font-size:12px;color:var(--muted);font-weight:600;
+    }
+    .cal-legend span{display:inline-flex;align-items:center;gap:6px}
+    .cal-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .btn:active,.opt:active,.mchip:active,.chip:active{transform:scale(.96)}
+    .meter{cursor:pointer}
+
+    /* ---------- spinner / toast / confetti / empty ---------- */
+    .spin{
+      position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+      background:#fffaf380;
+    }
+    .spin.open{display:flex}
+    .spin div{
+      width:38px;height:38px;border-radius:50%;
+      border:4px solid var(--pink);border-top-color:var(--matcha);
+      animation:rot .8s linear infinite;
+    }
+    @keyframes rot{to{transform:rotate(360deg)}}
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:40;
+      background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;
+      font-size:13px;font-weight:600;display:none;max-width:88%;
+    }
+    .toast.open{display:block}
+    .confetto{
+      position:fixed;z-index:50;font-size:20px;pointer-events:none;
+      animation:pop .9s ease-out forwards;
+    }
+    @keyframes pop{
+      0%{transform:translateY(0) scale(.6);opacity:1}
+      100%{transform:translateY(-90px) scale(1.15) rotate(20deg);opacity:0}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .spin div{animation-duration:2.5s}
+      .confetto{display:none}
+      .fill{transition:none}
+    }
+    .empty{
+      text-align:center;color:var(--muted);font-size:14px;padding:26px 10px;
+      background:#fff;border:1px dashed var(--line);border-radius:18px;
+    }
+    .empty .e-emo{font-size:34px;margin-bottom:6px}
+
+    .hero-snaps{display:flex;align-items:center;margin-top:10px;cursor:pointer}
+    .hero-snaps img{
+      width:34px;height:34px;border-radius:50%;object-fit:cover;
+      border:2px solid #fff;margin-right:-9px;box-shadow:0 1px 3px #0002;background:var(--sage-mist);
+    }
+    .hero-snaps b{margin-left:16px;font-size:12px;font-weight:700;color:var(--sage-deep)}
+
+    .countdown.soon{background:var(--gold-soft);border-color:var(--gold)}
+
+    .opt{position:relative;overflow:hidden}
+    .opt i.bar{
+      position:absolute;left:0;top:0;bottom:0;background:#eaf2dd;
+      border-radius:12px 0 0 12px;transition:width .5s ease;
+    }
+    .opt.mine i.bar{background:#d5e5bd}
+    .opt>span{position:relative}
+
+    .imp-row{
+      background:#fff;border:1px solid var(--line);border-radius:14px;
+      padding:10px 34px 10px 12px;margin-bottom:8px;position:relative;
+    }
+    .imp-row .x{
+      position:absolute;top:8px;right:8px;width:24px;height:24px;border:0;
+      border-radius:50%;background:var(--sage-mist);color:var(--muted);font-size:12px;line-height:1;
+    }
+    .imp-row .txt{font-size:13.5px;line-height:1.4;word-break:break-word}
+    .imp-row .src{font-size:11.5px;color:var(--muted);margin-top:3px}
+    .imp-row .actions{margin-top:8px}
+    .imp-row .actions .btn{padding:7px 11px;font-size:12.5px}
+    #impText{
+      width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+      background:#fff;font-size:14px;min-height:110px;resize:vertical;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Diagnostic: if the app script ever crashes, show the error on screen.
+    window.addEventListener('error', function (e) {
+      try {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3564f;color:#fff;padding:12px 14px;font:13px/1.5 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';
+        d.textContent = '\u26a0\ufe0f App error \u2014 screenshot this and send it:\n' + (e.message || 'unknown') + '\nline ' + (e.lineno || '?') + ', col ' + (e.colno || '?') + '\nsource: ' + (e.filename || '(this page)');
+        (document.body || document.documentElement).appendChild(d);
+      } catch (x) {}
+    });
+  </script>
+  <div class="app">
+    <div class="hero">
+      <div class="eyebrow">Camp Saudia &#x1F3D5; &#xB7; Bach Weekend</div>
+      <h1>Saudia's Bach</h1>
+      <div class="sub">October 23&#x2013;25, 2026 &#xB7; Friday Harbour</div>
+      <div class="hero-row">
+        <div class="hero-left">
+          <div class="countdown" id="cdWrap"><strong id="countdown">&#x2013;</strong><span id="cdLabel">days to go</span></div>
+          <div class="chips">
+            <a class="chip" id="waChip" style="display:none" target="_blank" rel="noopener">&#x1F4AC; Group chat</a>
+            <a class="chip" id="spotifyChip" style="display:none" target="_blank" rel="noopener">&#x1F3A7; Playlist</a>
+            <button class="chip" id="refreshChip">&#x1F504; Refresh</button>
+            <button class="chip" id="helpChip">&#x2753; Guide</button>
+          </div>
+          <div class="hello">
+            <span id="greeting"></span>
+            <button class="switch" onclick="openProfile()">profile &#x270E;</button>
+            <button class="switch" onclick="switchUser()">switch</button>
+          </div>
+          <button class="nudge" id="myNudge" data-goto="decisions" style="display:none"></button>
+        </div>
+        <div class="meter" data-meter="1" title="Tap for the breakdown">
+          <div class="glass"><div class="fill" id="meterFill"></div></div>
+          <b id="meterPct">&#x2013;</b>
+          <span>whisked &amp; ready</span>
+        </div>
+      </div>
+      <div class="hero-snaps" id="heroSnaps" data-goto="snaps" style="display:none"></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div id="home" class="view active">
+      <div id="houseCard"></div>
+      <div class="section" id="linkLibSection" style="display:none">
+        <details class="card">
+          <summary id="linkLibHead">&#x1F517; Link library</summary>
+          <div id="linkLib"></div>
+        </details>
+      </div>
+      <div class="section">
+        <div class="section-head">
+          <h2>Needs attention</h2>
+          <span>
+            <button class="add-btn" data-openimport="1">&#x1F4E5; Import chat</button>
+            <button class="add-btn" data-smartscan="1">&#x2728; Auto-link</button>
+            <button class="add-btn" data-pbopen="1">&#x1F9FA; Playbooks</button>
+            <button class="add-btn" data-pingchat="1">&#x1F4E3; Ping chat</button>
+          </span>
+        </div>
+        <div id="attention"></div>
+      </div>
+    </div>
+
+    <div id="decisions" class="view">
+      <div class="section">
+        <div class="section-head">
+          <h2>Decisions</h2>
+          <button class="add-btn" onclick="openForm('decisions')">+ New</button>
+        </div>
+        <div id="decisionList"></div>
+      </div>
+    </div>
+
+    <div id="tasks" class="view">
+      <div class="section">
+        <div class="section-head">
+          <h2>Tasks</h2>
+          <button class="add-btn" onclick="openForm('tasks')">+ Add</button>
+        </div>
+        <div class="filters" id="taskFilters"></div>
+        <div id="taskList"></div>
+      </div>
+    </div>
+
+    <div id="shopping" class="view">
+      <div class="section">
+        <div class="seg">
+          <button id="segItems" class="active" data-seg="items">&#x1F6CD; Items</button>
+          <button id="segBudget" data-seg="budget">&#x1F4B0; Budget</button>
+        </div>
+        <div id="shopItemsWrap">
+          <div class="section-head">
+            <h2>Shopping</h2>
+            <button class="add-btn" onclick="openForm('shopping')">+ Add</button>
+          </div>
+          <div class="filters" id="shopFilters"></div>
+          <div id="shoppingList"></div>
+        </div>
+        <div id="budgetWrap" style="display:none">
+          <div class="section-head">
+            <h2>Budget</h2>
+            <button class="add-btn" onclick="openForm('payments', null, {From: USER, Date: new Date().toLocaleDateString()})">&#x1F4B8; Record a payment</button>
+          </div>
+          <div id="budgetView"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="weekend" class="view">
+      <div class="section">
+        <div class="seg" style="grid-template-columns:repeat(4,1fr)">
+          <button id="segItin" class="active" data-pseg="itinerary">&#x1F4C5; Plan</button>
+          <button id="segFinal" data-pseg="final">&#x2728; Final</button>
+          <button id="segPack" data-pseg="packing">&#x1F392; Pack</button>
+          <button id="segCal" data-pseg="calendar">&#x1F5D3; Dates</button>
+        </div>
+        <div id="itinWrap">
+          <div class="section-head">
+            <h2>The Weekend</h2>
+            <button class="add-btn" onclick="openForm('weekend')">+ Add</button>
+          </div>
+          <div id="weekendList"></div>
+        </div>
+        <div id="packWrap" style="display:none">
+          <div class="section-head">
+            <h2>Packing</h2>
+            <button class="add-btn" onclick="openForm('packing')">+ Add</button>
+          </div>
+          <div id="packingList"></div>
+        </div>
+        <div id="calWrap" style="display:none">
+          <div class="cal-top">
+            <button data-calnav="-1">&#x2039;</button>
+            <b id="calTitle"></b>
+            <button data-calnav="1">&#x203A;</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i style="background:#c2a15b"></i>vote closes</span>
+            <span><i style="background:#6f8f72"></i>task due</span>
+            <span><i style="background:#d98cab"></i>the weekend &#x1F3D5;</span>
+          </div>
+          <div class="section">
+            <div class="section-head"><h2 id="calDayTitle">Agenda</h2></div>
+            <div id="calAgenda"></div>
+          </div>
+        </div>
+        <div id="finalWrap" style="display:none">
+          <div class="section-head">
+            <h2>The plan so far &#x2728;</h2>
+            <button class="add-btn" data-sharefinal="1">Share &#x1F4AC;</button>
+          </div>
+          <div id="finalView"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="snaps" class="view">
+      <div class="section">
+        <div class="section-head"><h2>Snaps &#x1F4F8;</h2></div>
+        <button class="snap-add" id="snapAdd">&#x1F4F8; Add a snap &#x2014; saved to our Drive album</button>
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+    <input type="file" id="receiptInput" accept="image/*" style="display:none">
+        <div class="snap-grid" id="snapGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="navin">
+      <button class="active" data-nav="home"><span class="ico">&#x1F3E0;</span>Home</button>
+      <button data-nav="decisions"><span class="ico">&#x1F5F3;</span>Decide</button>
+      <button data-nav="tasks"><span class="ico">&#x2705;</span>Tasks</button>
+      <button data-nav="shopping"><span class="ico">&#x1F6CD;</span>Shop</button>
+      <button data-nav="weekend"><span class="ico">&#x1F4C5;</span>Plans</button>
+      <button data-nav="snaps"><span class="ico">&#x1F4F8;</span>Snaps</button>
+    </div>
+  </div>
+
+  <!-- who's planning -->
+  <div class="overlay" id="pickerOverlay">
+    <div class="sheet">
+      <h3>Who's planning? &#x1F338;</h3>
+      <div class="sub">Pick your name so we know who voted, bought and finished what. Everyone can do everything. Lost later? Tap &#x2753; Guide at the top any time.</div>
+      <div class="people-grid" id="peopleGrid"></div>
+    </div>
+  </div>
+
+  <!-- add / edit form -->
+  <div class="overlay" id="formOverlay">
+    <div class="sheet">
+      <h3 id="formTitle"></h3>
+      <div id="formFields"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" id="formSave">Save</button>
+      </div>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn danger-link" id="formDelete" style="display:none">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- import from chat -->
+  <div class="overlay" id="importOverlay">
+    <div class="sheet">
+      <h3>Import from the group chat &#x1F4E5;</h3>
+      <div class="sub">Copy any chunk of the WhatsApp convo (or use Export Chat) and paste it here. I'll pull out links and anything that sounds like a task or decision &#x2014; you tap what to keep.</div>
+      <div class="field" style="margin-top:12px">
+        <textarea id="impText" placeholder="paste the convo here&#x2026;"></textarea>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn ghost" data-closeimport="1">Close</button>
+        <button class="btn" data-impgo="1">Find items &#x2728;</button>
+      </div>
+      <div id="impResults" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- how to use the app -->
+  <div class="overlay" id="helpOverlay">
+    <div class="sheet">
+      <h3>How this app works &#x1F375;</h3>
+      <div class="sub">Everything lives in the Google Sheet behind the scenes &#x2014; the app is just a cuter way to touch it. Everyone can do everything.</div>
+
+      <details class="fold"><summary>&#x1F3E0; Home</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          Your feed. The gold banner counts <b>your</b> unvoted decisions &#x2014; tap it to go vote. The matcha glass fills as the group finishes things (tap it for the math). The four number cards jump to their tabs. <b>Needs attention</b> is a numbered queue the app writes for you &#x2014; priorities, deadlines and what-unblocks-what all baked into the order. Just start at &#x2460;. The header buttons: &#x1F4E5; turns pasted chat messages into tasks/decisions, &#x2728; links related things automatically, &#x1F9FA; generates ready-made starter lists, &#x1F4E3; drafts a WhatsApp reminder of what's due.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F5F3; Decide</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          Tap an option to vote; tap a different one to change your mind &#x2014; the bars fill live. &#x1F517; opens the actual listing/menu. <b>&#xFF0B; option</b> lets anyone add a missing choice mid-vote. When all of us have voted, the decision <b>finalizes itself</b> with the winner (a tie stays open until someone breaks it). "Close &amp; decide" ends a vote early; "Reopen" un-decides anything. A decision marked <i>&#x23F3; after:</i> is waiting for another decision first &#x2014; you can't vote on it yet and it won't count against you.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x2705; Tasks</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          "Assign to me" claims a task. Team tasks show &#x2B50; the owner plus helpers &#x2014; if you're on one, tap <b>My part &#x2713;</b> when your bit is done; when the last person checks in, the task completes itself. Filters: All / Mine / Due soon / Done. Finished tasks tuck into the &#x2713; Completed fold at the bottom.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F6CD; Shop &amp; &#x1F4B0; Budget</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          "I'll get it &#x1F64B;&#x200D;&#x2640;&#xFE0F;" claims an item; then Mark ordered &#x2192; Mark received when it arrives. <b>&#x1F9FE; Add receipt</b> snaps the receipt and fills in the cost in one go. The <b>Budget</b> tab does the math: total spent, your share, and who owes / is owed what. When you e-transfer someone, tap <b>&#x1F4B8; Record a payment</b> so Outstanding counts down. Splits are equal across the whole group.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F4C5; Plans</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          Four views: <b>Plan</b> &#x2014; the day-by-day itinerary (slots linked to a vote show the winner in gold the moment it's decided). <b>Final</b> &#x2014; the whole weekend as one page, with a Share button that sends the recap to the chat (secrets flagged &#x1F92B; are automatically left out). <b>Pack</b> &#x2014; the packing list: "I'll bring it &#x1F392;" then "Packed &#x2713;". <b>Dates</b> &#x2014; a calendar: gold dot = vote closes, green = task due, pink = the weekend.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F4F8; Snaps</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          Our shared album &#x2014; outfit checks, decor finds, anything. Photos save to a group Drive folder. Tap a photo to open it full-size; &#x2715; deletes it for everyone.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F3F7; What the little badges mean</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          <b>&#x23F3; after: X</b> &#x2014; waiting on X to finish first &#xB7; <b>&#x1F513; ready</b> &#x2014; what it was waiting for is done, it's go time &#xB7; <b>&#x1F389; everyone voted</b> &#x2014; ready to finalize &#xB7; <b>&#x21B3; follows:</b> &#x2014; this vote opened because of an earlier one &#xB7; <b>&#x1F92B; surprise</b> &#x2014; kept out of anything shared &#xB7; <b>&#x1F9FE; receipt</b> &#x2014; tap to see the receipt &#xB7; <b>&#x1F517; leads to:</b> &#x2014; what this unlocks next &#xB7; gold edge on a card &#x2014; high priority &#xB7; coloured tag &#x2014; its category &#xB7; little &#x2460; number &#x2014; the app's suggested do-it-in-this-order (blocked things get no number until they're ready).
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x2728; The smart stuff</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          The app connects the dots for you: when a vote closes, Home may suggest the natural next move &#x2014; a starter pack (&#x1F9FA;), an itinerary slot, or a follow-up. When you type a task or item name, it may offer to link it to the related decision &#x2014; one tap to accept. <b>&#xFF0B; Next step</b> on any card spawns whatever comes after it, pre-connected. You can always ignore a suggestion; nothing happens without your tap.
+        </div>
+      </details>
+
+      <details class="fold"><summary>&#x1F338; You</summary>
+        <div class="meta" style="padding:4px 4px 10px">
+          <b>profile &#x270E;</b> &#x2014; set your emoji, colour and title (renaming yourself is safe, all your votes and tasks follow you). <b>switch</b> &#x2014; wrong person on this phone. Your name just tracks who did what &#x2014; it's the honour system, be nice &#x1F497;
+        </div>
+      </details>
+
+      <div class="sheet-actions">
+        <button class="btn" data-closehelp="1">Got it &#x1F375;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- playbooks -->
+  <div class="overlay" id="pbOverlay">
+    <div class="sheet">
+      <h3 id="pbTitle">Playbooks</h3>
+      <div class="next-grid" id="pbList" style="margin-top:6px"></div>
+      <div id="pbRowsWrap" style="display:none">
+        <div class="sub" style="margin-bottom:8px">&#x2715; anything you don't need, then add the rest &#x2014; everything arrives already chained &amp; unclaimed.</div>
+        <div id="pbRows"></div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn ghost" data-closepb="1">Close</button>
+        <button class="btn" id="pbApply" data-pbapply="1" style="display:none">Add all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- auto-link sweep -->
+  <div class="overlay" id="smartOverlay">
+    <div class="sheet">
+      <h3>Auto-link &#x2728;</h3>
+      <div class="sub">These look related &#x2014; &#x2715; anything wrong, then link the rest in one go.</div>
+      <div id="smartList" style="margin-top:12px"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" data-closesmart="1">Close</button>
+        <button class="btn" id="smartApply" data-smartapply="1">Link all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- next step chooser -->
+  <div class="overlay" id="nextOverlay">
+    <div class="sheet">
+      <h3 id="nextTitle">What comes next?</h3>
+      <div class="next-grid" id="nextGrid"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" data-closenext="1">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spin" id="spin"><div></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ---- transport: talk to the Apps Script JSON API instead of google.script.run ---- */
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzDCvkRMG_0m-D7SejoFTmJehujcdpRwRfTK0KL7A1BhWt8E7O5i3IlEr7n-1oc_Q0/exec';
+    (function(){
+      function chain(){
+        const st = { ok: null, err: null };
+        const px = new Proxy({}, { get(_, p){
+          if (p === 'withSuccessHandler') return h => { st.ok = h; return px; };
+          if (p === 'withFailureHandler') return h => { st.err = h; return px; };
+          return (...args) => {
+            fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ fn: p, args: args })
+            })
+            .then(r => r.json())
+            .then(res => {
+              if (res && res.ok) { if (st.ok) st.ok(res.result); }
+              else { if (st.err) st.err(new Error((res && res.error) || 'Server error')); }
+            })
+            .catch(e => { if (st.err) st.err(e); });
+          };
+        }});
+        return px;
+      }
+      window.google = { script: { run: new Proxy({}, { get(_, p){ return chain()[p]; } }) } };
+    })();
+
+    /* ------------------------------------------------------------ state */
+    let DATA = null;
+    let USER = localStorage.getItem('bachUser') || '';
+    let taskFilter = 'All';
+    let shopFilter = 'All';
+    let shopSeg = 'items';
+    let planSeg = 'itinerary';
+    let calMonth = null;   // Date, first of month
+    let calSel = null;     // 'yyyy-mm-dd'
+    const EVENT_DATE = new Date(2026, 9, 23); // Oct 23, 2026
+    const DAY_MS = 86400000;
+
+    function splitNames(v){
+      return String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+    }
+    function taskCrew(x){
+      return [...new Set([...splitNames(x.Owner), ...splitNames(x.Helpers)])];
+    }
+    /** Structured options: prefers Options Data JSON, falls back to slash text. */
+    function getOptions(x){
+      const raw = String(x['Options Data'] || '').trim();
+      if (raw) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.map(o => ({ label: String(o.label || '').trim(), url: String(o.url || '').trim() }))
+                      .filter(o => o.label);
+          }
+        } catch (e) { /* fall through */ }
+      }
+      return String(x['Options / Notes'] || '')
+        .split('/').map(s => s.trim()).filter(Boolean)
+        .map(label => ({ label, url: '' }));
+    }
+
+    /* camp colour coding \u2014 every category gets its own flag */
+    const CAT_COLORS = {
+      'Attire':        ['#f6dde6', '#a5647c'],
+      'Decor':         ['#f6ecd0', '#8a6d2e'],
+      'Paint & Sip':   ['#ecdcf0', '#7d5a91'],
+      'Matcha Bar':    ['#e3edd7', '#5d7a4e'],
+      'Food':          ['#fbe4d5', '#a06542'],
+      'Dining':        ['#dce9f0', '#4e7288'],
+      'Games':         ['#fadfd9', '#a35648'],
+      'House':         ['#ece7dd', '#7a715f'],
+      'Planning':      ['#eef3ed', '#597a5d'],
+      'Bookings':      ['#dce9f0', '#4e7288'],
+      'Budget':        ['#f6ecd0', '#8a6d2e'],
+      'Bride Surprise':['#f6dde6', '#a5647c'],
+      'Printing':      ['#ece7dd', '#7a715f'],
+      'Theme':         ['#e3edd7', '#5d7a4e'],
+      'Activity':      ['#fadfd9', '#a35648'],
+      'Nightlife':     ['#ecdcf0', '#7d5a91'],
+      'Sunday':        ['#dce9f0', '#4e7288']
+    };
+    const DAY_META = [
+      [/fri/i, '#f6dde6', '#a5647c', '\ud83c\udf38', 'Cabin night'],
+      [/sat/i, '#e3edd7', '#5d7a4e', '\ud83c\udfd5', 'Camp Saudia'],
+      [/sun/i, '#f6ecd0', '#8a6d2e', '\ud83e\uddd6\u200d\u2640\ufe0f', 'Spa & send-off']
+    ];
+
+    /* ---------------------------------------------------------- helpers */
+    function esc(s){
+      return String(s ?? '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+    function $(id){ return document.getElementById(id); }
+    function emptyHtml(emo, msg){
+      return `<div class="empty"><div class="e-emo">${emo}</div>${msg}</div>`;
+    }
+    function cfg(key){ return (DATA && DATA.config && DATA.config[key]) ? String(DATA.config[key]).trim() : ''; }
+    function parseDate(s){
+      const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+      const d = new Date(s);
+      return isNaN(d) ? null : d;
+    }
+    function today(){
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    function daysUntil(d){ return d ? Math.round((d - today()) / DAY_MS) : null; }
+    function fmtDue(s){
+      const d = parseDate(s);
+      if (!d) return s || '';
+      const n = daysUntil(d);
+      const nice = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      if (n < 0)  return nice + ' \u00b7 overdue';
+      if (n === 0) return nice + ' \u00b7 today';
+      if (n === 1) return nice + ' \u00b7 tomorrow';
+      if (n <= 7) return nice + ' \u00b7 in ' + n + ' days';
+      return nice;
+    }
+    function money(v){
+      const n = parseFloat(String(v ?? '').replace(/[$,]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+    function fmtMoney(n){ return '$' + n.toFixed(2); }
+    function activePeople(){
+      return (DATA.people || []).filter(p => String(p['Active?']).toLowerCase() !== 'no').map(p => p.Name);
+    }
+    function personObj(name){
+      return (DATA.people || []).find(p => String(p.Name).trim() === String(name || '').trim()) || null;
+    }
+    function personLabel(name){
+      if (!name) return '';
+      const p = personObj(name);
+      return (p && p.Emoji ? p.Emoji + ' ' : '') + name;
+    }
+    function personDot(name){
+      const p = personObj(name);
+      return (p && p.Colour) ? `<span class="dot" style="background:${esc(p.Colour)}"></span>` : '';
+    }
+    const PROFILE_EMOJIS = ['\ud83c\udf38','\ud83c\udf75','\ud83d\udc97','\ud83c\udf80','\ud83c\udf3f','\u2728','\ud83e\udd8b','\ud83c\udf53','\ud83c\udf19','\ud83d\udc1a','\ud83e\uddc1','\ud83c\udf3c','\ud83e\udef6','\ud83c\udf52','\u2b50\ufe0f','\ud83e\ude70'];
+    const PROFILE_COLORS = ['#f6dde6','#e3edd7','#f6ecd0','#dce9f0','#ecdcf0','#fbe4d5','#fadfd9','#ece7dd'];
+    function catChip(cat){
+      if (!cat) return '';
+      const c = CAT_COLORS[cat] || ['#eef3ed', '#597a5d'];
+      return `<span class="cat" style="background:${c[0]};color:${c[1]}">${esc(cat)}</span>`;
+    }
+    function isSurprise(x){ return String(x['Surprise?'] || '').toLowerCase() === 'yes'; }
+    function visible(list){ return list; }  // surprises always visible in-app; excluded from shared recaps
+    function hushPill(x){
+      return isSurprise(x) ? `<span class="pill hush">\ud83e\udd2b surprise</span>` : '';
+    }
+    function statusPill(status, dueStr){
+      const d = parseDate(dueStr);
+      const late = d && daysUntil(d) < 0;
+      let cls = '';
+      if (['Done','Received','Decided','Booked','Packed'].includes(status)) cls = 'done';
+      else if (late) cls = 'late';
+      else if (['Hold','Waiting','Decide','Book'].includes(status)) cls = 'warn';
+      return `<span class="pill ${cls}">${esc(late && !['Done','Received','Decided'].includes(status) ? status + ' \u00b7 overdue' : status)}</span>`;
+    }
+
+    function toast(msg){
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('open');
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove('open'), 2400);
+    }
+    function busy(on){ $('spin').classList.toggle('open', on); }
+    function confetti(){
+      const emo = ['\ud83c\udf38','\ud83c\udf75','\ud83d\udc97','\u2728','\ud83c\udf80','\ud83c\udf3f'];
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('span');
+        s.className = 'confetto';
+        s.textContent = emo[i % emo.length];
+        s.style.left = (35 + Math.random() * 30) + '%';
+        s.style.bottom = (110 + Math.random() * 60) + 'px';
+        s.style.animationDelay = (Math.random() * .18) + 's';
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 1100);
+      }
+    }
+
+    /* Thumbnails are served through the app (Drive's public URLs are flaky). */
+    const THUMB_CACHE = {};
+    const IMG_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#eef3ed"/><text x="30" y="36" font-size="20" text-anchor="middle">\ud83c\udf3f</text></svg>');
+    let thumbsInFlight = false;
+    function applyThumbs(){
+      document.querySelectorAll('img[data-fid]').forEach(img => {
+        const dta = THUMB_CACHE[img.dataset.fid];
+        if (dta) img.src = dta;
+      });
+    }
+    function requestThumbs(){
+      applyThumbs();
+      const fids = [...new Set(
+        [...(DATA.photos || []).map(p => p['File ID']),
+         ...(DATA.shopping || []).map(x => x['Receipt ID'])]
+        .filter(f => f && THUMB_CACHE[f] === undefined))];
+      if (!fids.length || thumbsInFlight) return;
+      thumbsInFlight = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          thumbsInFlight = false;
+          (res || []).forEach(r => { THUMB_CACHE[r.id] = r.data || ''; });
+          applyThumbs();
+        })
+        .withFailureHandler(() => { thumbsInFlight = false; })
+        .getPhotoThumbs(fids);
+    }
+
+    /** Run a server function, then reload data. */
+    function run(fn, args, okMsg, celebrate){
+      busy(true);
+      google.script.run
+        .withSuccessHandler(() => { load(okMsg, celebrate); })
+        .withFailureHandler(e => { busy(false); toast('Hmm \u2014 ' + (e.message || 'that didn\'t save. Try again.')); })
+        [fn].apply(null, args);
+    }
+    function load(okMsg, celebrate){
+      busy(true);
+      google.script.run
+        .withSuccessHandler(d => {
+          DATA = d; busy(false);
+          if (okMsg) toast(okMsg);
+          if (celebrate) confetti();
+          renderAll();
+        })
+        .withFailureHandler(e => { busy(false); toast('Couldn\'t load: ' + (e.message || 'unknown error')); })
+        .getAppData();
+    }
+
+    /** True when this decision follows another that isn't decided yet. */
+    function followBlockedD(x){
+      const fol = String(x.Follows || '').trim();
+      if (!fol) return false;
+      const p = DATA.decisions.find(dd => dd['Decision ID'] === fol);
+      return !!(p && p.Status !== 'Decided');
+    }
+
+    /* ------------------------------------------------- priority scoring */
+    function urgency(dueStr){
+      const n = daysUntil(parseDate(dueStr));
+      if (n === null) return 0;
+      if (n < 0) return 100 + Math.min(30, -n);   // overdue, worse each day
+      if (n <= 3) return 40;
+      if (n <= 7) return 25;
+      if (n <= 14) return 10;
+      return 0;
+    }
+    function priBoost(p){ return p === 'High' ? 30 : (p === 'Medium' ? 10 : 0); }
+    function scoreTask(x){
+      if (x.Status === 'Done') return -1;
+      const dep = depInfo(x['Depends On']);
+      if (dep && !dep.done) return -500;                     // blocked \u2192 last, unnumbered
+      let sc = urgency(x['Due Date']) + priBoost(x.Priority);
+      sc += childrenOf(x['Task ID'], false).length * 15;     // unblocks others \u2192 sooner
+      if (dep && dep.done && x.Status === 'Not Started') sc += 35;  // freshly unlocked
+      if (x.Status === 'In Progress') sc += 5;
+      return sc;
+    }
+    function scoreShop(x){
+      if (x['Received?'] === 'Yes' || x['Order Status'] === 'Cancelled') return -1;
+      const dep = depInfo(x['Depends On']);
+      if (dep && !dep.done) return -500;
+      let sc = priBoost(x.Priority) + childrenOf(x['Item ID'], false).length * 15;
+      if (x['Order Status'] === 'Not Ordered') sc += 15;
+      if (dep && dep.done && x['Order Status'] === 'Not Ordered') sc += 35;
+      if (!x['Assigned Buyer']) sc += 8;
+      return sc;
+    }
+    function scoreDecision(x){
+      if (!['Open','Voting'].includes(x.Status)) return -1;
+      if (followBlockedD(x)) return -500;
+      const id = x['Decision ID'];
+      let sc = urgency(x.Deadline) + childrenOf(id, true).length * 15;
+      const v = countVotes(id);
+      if (v.total > 0 && v.total >= activePeople().length) sc += 200;  // ready to finalize
+      if (USER && !v.voters.includes(USER)) sc += 20;
+      return sc;
+    }
+
+    /* -------------------------------------------------- dependencies */
+    function depInfo(ref){
+      ref = String(ref || '').trim();
+      if (!ref) return null;
+      if (/^D-/i.test(ref)) {
+        const d = DATA.decisions.find(x => x['Decision ID'] === ref);
+        if (!d) return null;
+        return { ref, label: d.Decision, done: d.Status === 'Decided' };
+      }
+      if (/^T-/i.test(ref)) {
+        const t = DATA.tasks.find(x => x['Task ID'] === ref);
+        if (!t) return null;
+        return { ref, label: t.Task, done: t.Status === 'Done' };
+      }
+      if (/^S-/i.test(ref)) {
+        const it = DATA.shopping.find(x => x['Item ID'] === ref);
+        if (!it) return null;
+        return { ref, label: it.Item, done: it['Received?'] === 'Yes' };
+      }
+      return null;
+    }
+    function depPill(dep, itemStarted){
+      if (!dep) return '';
+      if (!dep.done) return `<span class="pill warn">\u23f3 after: ${esc(dep.label)}</span>`;
+      if (!itemStarted) return `<span class="pill ready">\ud83d\udd13 ready \u2014 ${esc(dep.label)} is settled</span>`;
+      return '';
+    }
+    function countUnlocks(id){
+      const blocked = x => String(x['Depends On'] || '').trim() === id;
+      return DATA.tasks.filter(x => blocked(x) && x.Status === 'Not Started').length +
+             DATA.shopping.filter(x => blocked(x) && x['Order Status'] === 'Not Ordered').length;
+    }
+
+    /* -------------------------------------------------------- user pick */
+    function showPicker(){
+      $('peopleGrid').innerHTML = activePeople().map(n => {
+        const p = personObj(n) || {};
+        const style = p.Colour ? ` style="border-color:${esc(p.Colour)}"` : '';
+        return `<button class="person" data-pick="${esc(n)}"${style}>
+          ${p.Emoji ? `<span class="pe">${esc(p.Emoji)}</span>` : ''}
+          ${esc(n)}
+          ${p.Role ? `<span class="pr">${esc(p.Role)}</span>` : ''}
+        </button>`;
+      }).join('');
+      $('pickerOverlay').classList.add('open');
+    }
+    function switchUser(){
+      localStorage.removeItem('bachUser');
+      USER = '';
+      showPicker();
+    }
+    function greet(){
+      $('greeting').textContent = USER ? `Hi ${personLabel(USER)} \ud83d\udc4b` : '';
+    }
+
+    /* ------------------------------------------------------------- nav */
+    function showView(id, btn){
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $(id).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    function goto(id){
+      if (id === 'budget') { shopSeg = 'budget'; renderShopping(); id = 'shopping'; }
+      if (id === 'packing') { planSeg = 'packing'; renderWeekend(); id = 'weekend'; }
+      if (id === 'calendar') { planSeg = 'calendar'; renderWeekend(); id = 'weekend'; }
+      const btn = document.querySelector(`.nav button[data-nav="${id}"]`);
+      if (btn) showView(id, btn);
+    }
+
+    function buildDigest(){
+      const lines = [];
+      const dueIn = s => daysUntil(parseDate(s));
+      visible(DATA.decisions).filter(x => ['Open','Voting'].includes(x.Status) && !followBlockedD(x)).forEach(x => {
+        const n = dueIn(x.Deadline);
+        if (n !== null && n <= 3) {
+          const waiting = activePeople().filter(p => !countVotes(x['Decision ID']).voters.includes(p));
+          lines.push(`\ud83d\uddf3 ${n < 0 ? 'OVERDUE' : n === 0 ? 'Closes today' : 'Closes in ' + n + 'd'}: "${x.Decision}"${waiting.length ? ' \u2014 ' + waiting.length + ' still to vote' : ''}`);
+        }
+      });
+      visible(DATA.tasks).filter(x => x.Status !== 'Done').forEach(x => {
+        const n = dueIn(x['Due Date']);
+        if (n !== null && n <= 3) {
+          lines.push(`\u2705 ${n < 0 ? 'OVERDUE' : n === 0 ? 'Due today' : 'Due in ' + n + 'd'}: ${x.Task}${x.Owner ? ' \u2014 ' + x.Owner : ''}`);
+        }
+      });
+      if (!lines.length) return '';
+      let text = '\ud83c\udf3f Camp Saudia check-in!\n\n' + lines.join('\n');
+      if (DATA.appUrl) text += '\n\nUpdate here: ' + DATA.appUrl;
+      return text;
+    }
+
+    /* -------------------------------------------------------- playbooks */
+    const PLAYBOOKS = [
+      { key:'grocery', name:'Grocery run', emoji:'\ud83e\uddfa', match:/grocer|cook|meal|breakfast|food run/i, rows:[
+        ['shopping','Eggs + breakfast stuff','Food',1],
+        ['shopping','Fruit + snack platters','Food',2],
+        ['shopping','Chips + munchies','Food',3],
+        ['shopping','Juices + mixers','Food',4],
+        ['shopping','Ice','Food',2],
+        ['shopping','Coffee + oat milk','Food',1],
+        ['shopping','Water bottles','Food',2],
+        ['tasks','Plan the weekend menu'],
+        ['tasks','Assign the grocery run driver']
+      ]},
+      { key:'matcha', name:'Matcha bar', emoji:'\ud83c\udf75', match:/matcha/i, rows:[
+        ['shopping','Matcha powder','Matcha Bar',1],
+        ['shopping','Matcha whisk + bowl','Matcha Bar',1],
+        ['shopping','Oat milk','Matcha Bar',4],
+        ['shopping','Vanilla + fruit syrups','Matcha Bar',2],
+        ['shopping','Cute cups + straws','Matcha Bar',12],
+        ['tasks','Set up the matcha bar station']
+      ]},
+      { key:'paint', name:'Paint & Sip pack', emoji:'\ud83c\udfa8', match:/paint/i, rows:[
+        ['shopping','Canvases','Paint & Sip',11],
+        ['shopping','Acrylic paint sets','Paint & Sip',3],
+        ['shopping','Brush sets','Paint & Sip',4],
+        ['shopping','Aprons or old shirts','Paint & Sip',11],
+        ['shopping','Drop cloths','Paint & Sip',2],
+        ['tasks','Pick the painting tutorial or book the studio']
+      ]},
+      { key:'spa', name:'Spa day', emoji:'\ud83e\uddd6\u200d\u2640\ufe0f', match:/spa|vett|nordic/i, rows:[
+        ['tasks','Book the spa reservation'],
+        ['tasks','Everyone signs the spa waiver','__ALL__'],
+        ['shopping','Flip flops','Attire',11]
+      ]},
+      { key:'orderin', name:'Order-in night', emoji:'\ud83e\udd61', match:/order in|order-in|takeout|delivery/i, rows:[
+        ['tasks',"Collect everyone's orders",'__ALL__'],
+        ['tasks','Place the group order']
+      ]},
+      { key:'dinnerout', name:'Dinner out', emoji:'\ud83c\udf7d', match:/dinner|restaurant|beach club|reservation/i, rows:[
+        ['tasks','Make the reservation'],
+        ['tasks','Collect dietary restrictions','__ALL__']
+      ]},
+      { key:'airbnb', name:'House locked in', emoji:'\ud83c\udfe0', match:/airbnb|house|cabin|cottage/i, rows:[
+        ['tasks','E-transfer your share of the house','__ALL__'],
+        ['tasks','Add address + door code + wifi to the app (Config tab)'],
+        ['shopping','Toilet paper + paper towel backup','House',2],
+        ['shopping','Trash bags','House',1]
+      ]},
+      { key:'decor', name:'Decor setup', emoji:'\ud83c\udf80', match:/decor|theme|backdrop|camp saudia/i, rows:[
+        ['shopping','Banner + balloons','Decor',1],
+        ['shopping','Photo backdrop','Decor',1],
+        ['shopping','Fairy lights','Decor',2],
+        ['shopping','Command hooks + tape','Decor',1],
+        ['tasks','Decor setup crew \u2014 first arrivals']
+      ]},
+      { key:'games', name:'Games night', emoji:'\ud83c\udccf', match:/game|trivia|casino/i, rows:[
+        ['shopping','Card games','Games',2],
+        ['shopping','Prizes for winners','Games',3],
+        ['tasks','Make the bride trivia questions']
+      ]}
+    ];
+    function playbookFor(text){
+      return PLAYBOOKS.find(pb => pb.match.test(String(text || ''))) || null;
+    }
+
+    let PB_CTX = null;   // { pb, ref, refLabel, rows:[...] }
+    function pbRowsFrom(pb){
+      return pb.rows.map(r => r[0] === 'shopping'
+        ? { kind:'shopping', label:r[1], category:r[2], qty:r[3] }
+        : { kind:'tasks', label:r[1], team:r[2] === '__ALL__' });
+    }
+    function openPlaybook(pbKey, ref, refLabel){
+      const pb = PLAYBOOKS.find(p => p.key === pbKey);
+      if (!pb) return;
+      PB_CTX = { pb, ref: ref || '', refLabel: refLabel || '', rows: pbRowsFrom(pb) };
+      $('pbTitle').textContent = pb.emoji + ' ' + pb.name + (refLabel ? ' \u2014 for "' + refLabel + '"' : '');
+      renderPbRows();
+      $('pbList').style.display = 'none';
+      $('pbRowsWrap').style.display = '';
+      $('pbOverlay').classList.add('open');
+    }
+    function renderPbRows(){
+      $('pbRows').innerHTML = PB_CTX.rows.length
+        ? PB_CTX.rows.map((r, i) => `
+          <div class="imp-row">
+            <button class="x" data-pbskip="${i}">\u2715</button>
+            <div class="txt">${r.kind === 'shopping' ? '\ud83d\udecd' : '\u2705'} ${esc(r.label)}${r.qty ? ` \u00b7 qty ${r.qty}` : ''}${r.team ? ' \u00b7 \ud83d\udc6f whole group checks off' : ''}</div>
+          </div>`).join('')
+        : emptyHtml('\ud83e\udd37\u200d\u2640\ufe0f','Nothing left \u2014 close and pick another playbook.');
+      $('pbApply').style.display = PB_CTX.rows.length ? '' : 'none';
+      $('pbApply').textContent = `Add all (${PB_CTX.rows.length})`;
+    }
+    function openPbPicker(){
+      PB_CTX = null;
+      $('pbTitle').textContent = 'Playbooks \ud83e\uddfa';
+      $('pbList').innerHTML = PLAYBOOKS.map(pb =>
+        `<button data-pbpick="${pb.key}">${pb.emoji} ${pb.name}</button>`).join('');
+      $('pbList').style.display = '';
+      $('pbRowsWrap').style.display = 'none';
+      $('pbOverlay').classList.add('open');
+    }
+    function pbApply(){
+      const { rows, ref } = PB_CTX;
+      const records = rows.map(r => r.kind === 'shopping'
+        ? { kind:'shopping', data:{ 'Item': r.label, 'Category': r.category || '', 'Qty': r.qty || 1,
+            'Priority':'Medium', 'Order Status':'Not Ordered', 'Received?':'No',
+            'Split Between': activePeople().length, 'Depends On': ref } }
+        : { kind:'tasks', data:{ 'Task': r.label, 'Status':'Not Started', 'Priority':'Medium',
+            'Helpers': r.team ? activePeople().join(', ') : '', 'Depends On': ref } });
+      $('pbOverlay').classList.remove('open');
+      busy(true);
+      google.script.run
+        .withSuccessHandler(res => load(`Added ${res && res.added || 0} \u2014 go claim yours! \u2728`, true))
+        .withFailureHandler(e => { busy(false); toast('Hmm \u2014 ' + (e.message || 'that didn\'t work')); })
+        .batchAddRecords(records);
+    }
+
+    /* ---------------------------------------------------- smart matching */
+    const STOPWORDS = new Set(['the','a','an','and','or','for','to','of','on','in','at','with','get','buy','book','order','new','our','all']);
+    function tokens(str){
+      return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/).filter(w => w.length > 1 && !STOPWORDS.has(w))
+        .map(w => w.replace(/s$/, ''));   // crude stem: pjs \u2192 pj
+    }
+    function simScore(a, b){
+      const ta = tokens(a), tb = new Set(tokens(b));
+      let score = ta.filter(w => tb.has(w)).length * 2;
+      const la = String(a).toLowerCase(), lb = String(b).toLowerCase();
+      if (la && lb && (la.includes(lb) || lb.includes(la))) score += 3;
+      return score;
+    }
+    /** Best existing parent (decision/task/item) for a title. */
+    function bestParentFor(title, excludeId){
+      if (!tokens(title).length) return null;
+      const cands = [
+        ...DATA.decisions.map(x => ({ ref: x['Decision ID'], label: x.Decision, icon: '\ud83d\uddf3' })),
+        ...DATA.tasks.filter(x => x['Task ID'] !== excludeId)
+          .map(x => ({ ref: x['Task ID'], label: x.Task, icon: '\u2705' })),
+        ...DATA.shopping.filter(x => x['Item ID'] !== excludeId)
+          .map(x => ({ ref: x['Item ID'], label: x.Item, icon: '\ud83d\udecd' }))
+      ];
+      let best = null, bestScore = 0;
+      cands.forEach(c => {
+        const sc = simScore(title, c.label);
+        if (sc > bestScore) { bestScore = sc; best = c; }
+      });
+      return bestScore >= 4 ? best : null;
+    }
+
+    /* --- auto-link sweep --- */
+    let SMART_PROPOSALS = [];
+    function smartScan(){
+      SMART_PROPOSALS = [];
+      const consider = (kind, id, title, linked) => {
+        if (String(linked || '').trim()) return;
+        const best = bestParentFor(title, id);
+        if (best && best.ref !== id) SMART_PROPOSALS.push({ kind, id, title, ref: best.ref, label: best.label, icon: best.icon });
+      };
+      DATA.tasks.filter(x => x.Status !== 'Done')
+        .forEach(x => consider('tasks', x['Task ID'], x.Task, x['Depends On']));
+      DATA.shopping.filter(x => x['Received?'] !== 'Yes' && x['Order Status'] !== 'Cancelled')
+        .forEach(x => consider('shopping', x['Item ID'], x.Item, x['Depends On']));
+      renderSmart();
+      $('smartOverlay').classList.add('open');
+    }
+    function renderSmart(){
+      $('smartList').innerHTML = SMART_PROPOSALS.length
+        ? SMART_PROPOSALS.map((p, i) => `
+          <div class="imp-row">
+            <button class="x" data-smartskip="${i}">\u2715</button>
+            <div class="txt">${p.kind === 'tasks' ? '\u2705' : '\ud83d\udecd'} ${esc(p.title)}<br>\u2192 ${p.icon} ${esc(p.label)}</div>
+          </div>`).join('')
+        : emptyHtml('\u2728','Nothing left to link \u2014 everything related is already chained.');
+      $('smartApply').style.display = SMART_PROPOSALS.length ? '' : 'none';
+      $('smartApply').textContent = `Link all (${SMART_PROPOSALS.length})`;
+    }
+    function smartApply(){
+      const links = SMART_PROPOSALS.map(p => ({ kind: p.kind, id: p.id, ref: p.ref }));
+      $('smartOverlay').classList.remove('open');
+      busy(true);
+      google.script.run
+        .withSuccessHandler(res => load(`Linked ${res && res.applied || 0} item${(res && res.applied) === 1 ? '' : 's'} \u2728`, true))
+        .withFailureHandler(e => { busy(false); toast('Hmm \u2014 ' + (e.message || 'linking failed')); })
+        .batchLink(links);
+    }
+
+    /* ------------------------------------------------------- next steps */
+    let NEXT_REF = null;
+    function childrenOf(ref, isDecision){
+      const kids = [];
+      DATA.tasks.forEach(x => { if (String(x['Depends On'] || '').trim() === ref) kids.push('\u2705 ' + x.Task); });
+      DATA.shopping.forEach(x => { if (String(x['Depends On'] || '').trim() === ref) kids.push('\ud83d\udecd ' + x.Item); });
+      if (isDecision) {
+        DATA.weekend.forEach(x => {
+          if (String(x.Decision || '').trim() === ref) kids.push('\ud83d\udcc5 ' + x.Time + ' ' + x.Plan);
+        });
+        DATA.decisions.forEach(x => {
+          if (String(x.Follows || '').trim() === ref) kids.push('\ud83d\uddf3 ' + x.Decision);
+        });
+      }
+      return kids;
+    }
+    function openNext(ref, label, isDecision){
+      NEXT_REF = { ref, isDecision };
+      $('nextTitle').textContent = 'Next step after: ' + label;
+      const opts = [
+        ['tasks', '\u2705 Task'],
+        ['shopping', '\ud83d\udecd Shopping item'],
+        ...(isDecision ? [['weekend', '\ud83d\udcc5 Itinerary slot']] : []),
+        ['decisions', '\ud83d\uddf3 New decision']
+      ];
+      $('nextGrid').innerHTML = opts.map(([k, lbl]) =>
+        `<button data-nextkind="${k}">${lbl}</button>`).join('');
+      $('nextOverlay').classList.add('open');
+    }
+    function spawnNext(kind){
+      const { ref, isDecision } = NEXT_REF || {};
+      $('nextOverlay').classList.remove('open');
+      if (!ref) return;
+      if (kind === 'tasks') openForm('tasks', null, { 'Depends On': ref });
+      else if (kind === 'shopping') openForm('shopping', null, { 'Depends On': ref });
+      else if (kind === 'weekend' && isDecision) openForm('weekend', null, { 'Decision': ref });
+      else openForm('decisions', null, isDecision ? { 'Follows': ref } : {});
+    }
+
+    /* ------------------------------------------------------- chat import */
+    let IMPORT_ITEMS = [];
+    // "[2026-08-21, 11:02 AM] Vanessa: msg"  or  "21/08/2026, 11:02 - Vanessa: msg"
+    const CHAT_PREFIX = /^\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\s?(?:[APap][Mm])?\]?\s*[-\u2013]?\s*([^:]{1,30}):\s*/;
+    const TASKY = /\b(need(s)? to|have to|has to|can (you|someone|anyone)|who'?s (getting|booking|bringing|ordering)|don'?t forget|remember to|book(ing)?|order(ing)?|buy(ing)?|bring(ing)?|pick(ing)? up|pay|e-?transfer|send money|reserve)\b/i;
+
+    function analyzeChat(){
+      const raw = $('impText').value;
+      IMPORT_ITEMS = [];
+      const seen = new Set();
+      raw.split(/\r?\n/).forEach(line => {
+        let text = line.trim();
+        if (!text) return;
+        let author = '';
+        const pm = text.match(CHAT_PREFIX);
+        if (pm) { author = pm[1].trim(); text = text.slice(pm[0].length).trim(); }
+        if (!text || /^(<media omitted>|image omitted|this message was deleted)/i.test(text)) return;
+
+        const urls = text.match(/https?:\/\/\S+/g) || [];
+        const url = urls[0] ? urls[0].replace(/[),.]+$/, '') : '';
+        const isQ = /\?/.test(text);
+        const isTask = TASKY.test(text);
+        if (!url && !isQ && !isTask) return;           // ignore plain chatter
+        const key = text.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        IMPORT_ITEMS.push({ text, author, url, isQ, isTask });
+      });
+      if (!IMPORT_ITEMS.length) {
+        $('impResults').innerHTML = emptyHtml('\ud83e\udd37\u200d\u2640\ufe0f','Nothing task-ish or link-y found in that \u2014 try a bigger chunk.');
+        return;
+      }
+      renderImportResults();
+    }
+
+    function renderImportResults(){
+      const pending = IMPORT_ITEMS.map((it, i) => ({ it, i })).filter(x => !x.it.used && !x.it.skipped);
+      if (!IMPORT_ITEMS.length) { $('impResults').innerHTML = ''; return; }
+      $('impResults').innerHTML = pending.length
+        ? `<div class="sub" style="margin-bottom:8px">${pending.length} to review \u2014 tap \u2715 on anything you don't need.</div>` +
+          pending.map(({ it, i }) => `
+          <div class="imp-row">
+            <button class="x" data-impskip="${i}">\u2715</button>
+            <div class="txt">${it.url ? '\ud83d\udd17 ' : it.isQ ? '\ud83d\uddf3 ' : '\u2705 '}${esc(it.text)}</div>
+            ${it.author ? `<div class="src">from ${esc(it.author)}</div>` : ''}
+            <div class="actions">
+              <button class="btn secondary" data-imp="${i}" data-impkind="tasks">\u2192 Task</button>
+              <button class="btn secondary" data-imp="${i}" data-impkind="decisions">\u2192 Decision</button>
+              <button class="btn secondary" data-imp="${i}" data-impkind="shopping">\u2192 Shop</button>
+            </div>
+          </div>`).join('')
+        : emptyHtml('\ud83c\udf89','All sorted! Everything was added or skipped.');
+    }
+
+    function importAs(i, kind){
+      const it = IMPORT_ITEMS[i];
+      if (!it) return;
+      it.used = true;
+      window.__impReturn = true;   // come back to the remaining list after this form
+      const clean = it.text.replace(/https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim();
+      const title = (clean || it.url).slice(0, 120);
+      $('importOverlay').classList.remove('open');
+      if (kind === 'tasks') {
+        openForm('tasks', null, {
+          'Task': title,
+          'Owner': it.author && activePeople().includes(it.author) ? it.author : '',
+          'Notes': it.url ? it.url : ''
+        });
+      } else if (kind === 'decisions') {
+        openForm('decisions', null, {
+          'Decision': title,
+          '__options': it.url ? [{ label: 'Yes', url: it.url }, { label: 'No', url: '' }]
+                              : [{ label: '', url: '' }, { label: '', url: '' }]
+        });
+      } else {
+        openForm('shopping', null, { 'Item': title, 'Notes': it.url ? it.url : '' });
+      }
+    }
+
+    /* ------------------------------------------------------- rendering */
+    function renderAll(){
+      greet();
+      const dleft = Math.max(0, daysUntil(EVENT_DATE));
+      $('countdown').textContent = dleft;
+      $('cdWrap').classList.toggle('soon', dleft <= 30);
+      $('cdLabel').textContent = dleft <= 7 ? 'days \u2014 so close! \ud83d\udd25' : 'days to go';
+
+      const recent = [...(DATA.photos || [])].sort((a,b) =>
+        (new Date(b.Timestamp) || 0) - (new Date(a.Timestamp) || 0)).slice(0, 3);
+      const hs = $('heroSnaps');
+      if (recent.length) {
+        hs.style.display = 'flex';
+        hs.innerHTML = recent.map(p =>
+          `<img src="${IMG_PLACEHOLDER}" data-fid="${esc(p['File ID'])}" alt="">`).join('') +
+          `<b>${DATA.photos.length} snap${DATA.photos.length > 1 ? 's' : ''} \u2192</b>`;
+      } else {
+        hs.style.display = 'none';
+      }
+
+      const wa = cfg('WhatsApp Group Link');
+      $('waChip').style.display = wa ? 'inline-flex' : 'none';
+      if (wa) $('waChip').href = wa;
+      const sp = cfg('Spotify Playlist Link');
+      $('spotifyChip').style.display = sp ? 'inline-flex' : 'none';
+      if (sp) $('spotifyChip').href = sp;
+
+
+      const pct = readiness();
+      $('meterFill').style.height = pct + '%';
+      $('meterPct').textContent = pct + '%';
+
+      const db = DATA.dashboard;
+      const kpis = [
+        ['Open decisions', db.openDecisions, 'decisions'],
+        ['Open tasks', db.openTasks, 'tasks'],
+        ['To order', db.toOrder, 'shopping'],
+        ['Spent', fmtMoney(db.spent || 0), 'budget']
+      ];
+      $('kpis').innerHTML = kpis.map(x =>
+        `<div class="kpi" data-goto="${x[2]}"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+
+      const myPending = USER
+        ? DATA.decisions.filter(x => ['Open','Voting'].includes(x.Status) && !followBlockedD(x) &&
+            !countVotes(x['Decision ID']).voters.includes(USER)).length
+        : 0;
+      const nud = $('myNudge');
+      if (myPending > 0) {
+        nud.style.display = 'block';
+        nud.textContent = `\ud83d\uddf3 You still have ${myPending} vote${myPending > 1 ? 's' : ''} to cast \u2192`;
+      } else {
+        nud.style.display = 'none';
+      }
+
+      renderHouse();
+      renderAttention();
+      renderDecisions();
+      renderTasks();
+      renderShopping();
+      renderWeekend();
+      renderSnaps();
+      renderLinkLib();
+      requestThumbs();
+      if (!USER) showPicker();
+    }
+
+    function readiness(){
+      const parts = [];
+      if (DATA.decisions.length)
+        parts.push(DATA.decisions.filter(x => x.Status === 'Decided').length / DATA.decisions.length);
+      if (DATA.tasks.length)
+        parts.push(DATA.tasks.filter(x => x.Status === 'Done').length / DATA.tasks.length);
+      const shopReal = DATA.shopping.filter(x => x['Order Status'] !== 'Cancelled');
+      if (shopReal.length)
+        parts.push(shopReal.filter(x => x['Received?'] === 'Yes').length / shopReal.length);
+      if (!parts.length) return 0;
+      return Math.round(parts.reduce((a,b) => a + b, 0) / parts.length * 100);
+    }
+
+    function renderHouse(){
+      const addr = cfg('House Address');
+      if (!addr) { $('houseCard').innerHTML = ''; return; }
+      const code = cfg('Door Code');
+      const wifi = cfg('WiFi Network');
+      const pass = cfg('WiFi Password');
+      $('houseCard').innerHTML = `
+        <div class="card house">
+          <div class="title">\ud83c\udfe1 The house</div>
+          <div class="meta">
+            <a href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">\ud83d\udccd ${esc(addr)}</a>
+            ${code ? `<br>\ud83d\udd11 Door code: <b>${esc(code)}</b>` : ''}
+            ${wifi ? `<br>\ud83d\udcf6 ${esc(wifi)}${pass ? ` \u00b7 <b>${esc(pass)}</b>` : ''}` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderLinkLib(){
+      const links = [];
+      const addUrls = (text, ctx) => {
+        (String(text || '').match(/https?:\/\/\S+/g) || []).forEach(u =>
+          links.push({ url: u.replace(/[),.]+$/, ''), ctx }));
+      };
+      DATA.decisions.forEach(x => getOptions(x).forEach(o => {
+        if (o.url) links.push({ url: o.url, ctx: `\ud83d\uddf3 ${x.Decision} \u00b7 ${o.label}` });
+      }));
+      DATA.tasks.forEach(x => addUrls(x.Notes, '\u2705 ' + x.Task));
+      DATA.shopping.forEach(x => addUrls(x.Notes, '\ud83d\udecd ' + x.Item));
+      (DATA.packing || []).forEach(x => addUrls(x.Notes, '\ud83c\udf92 ' + x.Item));
+
+      const seen = new Set();
+      const uniq = links.filter(l => !seen.has(l.url) && seen.add(l.url));
+      $('linkLibSection').style.display = uniq.length ? '' : 'none';
+      if (!uniq.length) return;
+      $('linkLibHead').textContent = `\ud83d\udd17 Link library (${uniq.length})`;
+      $('linkLib').innerHTML = uniq.map(l => {
+        let host = l.url;
+        try { host = new URL(l.url).hostname.replace(/^www\./, ''); } catch (e) {}
+        return `<div class="ll-row">
+          <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(host)}</a>
+          <span class="ctx">${esc(l.ctx)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function cardHtml(o){
+      return `<div class="card ${o.cls || ''}" ${o.goto ? `data-goto="${o.goto}"` : ''}>
+        ${o.edit ? `<button class="pencil" data-edit="${o.edit.kind}" data-id="${esc(o.edit.id)}">\u270e</button>` : ''}
+        <div class="title">${o.seq ? `<span class="seqchip">${o.seq}</span>` : ''}${esc(o.title)}</div>
+        <div class="meta">${o.metaHtml || esc(o.meta || '')}</div>
+        ${o.cat || ''}${o.pill || ''}
+        ${o.body || ''}
+      </div>`;
+    }
+
+    function renderAttention(){
+      const entries = [];   // { s: score, h: html }
+      const decs = visible(DATA.decisions);
+      const tasks = visible(DATA.tasks);
+      const shop = visible(DATA.shopping);
+      const total = activePeople().length;
+
+      // ready to finalize (highest \u2014 instant wins)
+      decs.filter(x => ['Open','Voting'].includes(x.Status) && !followBlockedD(x)).forEach(x => {
+        const id = x['Decision ID'];
+        const v = countVotes(id);
+        const allIn = v.total > 0 && v.total >= total;
+        const past = v.total > 0 && daysUntil(parseDate(x.Deadline)) < 0;
+        if (!allIn && !past) return;
+        let top = '', best = -1, tie = false;
+        getOptions(x).forEach(o => {
+          const c = v.byChoice[o.label] || 0;
+          if (c > best) { best = c; top = o.label; tie = false; }
+          else if (c === best) tie = true;
+        });
+        const reason = allIn ? 'everyone has voted' : 'deadline passed (' + v.total + '/' + total + ' voted)';
+        entries.push({ s: 900 + urgency(x.Deadline), h: `<div class="card hi">
+          <div class="title">\ud83d\uddf3 ${esc(x.Decision)} \u2014 ${reason}</div>
+          <div class="meta">${tie ? "It's a tie \u2014 someone has to break it." : `Leading: ${esc(top)} (${best} vote${best === 1 ? '' : 's'})`}</div>
+          <div class="actions">${tie
+            ? `<button class="btn gold" data-decide="${esc(id)}">Break the tie</button>`
+            : `<button class="btn gold" data-qfinal="${esc(id)}" data-qwin="${esc(top)}" data-qlabel="${esc(x.Decision)}">Finalize as "${esc(top)}" \u2713</button>`}</div>
+        </div>` });
+      });
+
+      // overdue tasks (anything not done, past due)
+      tasks.filter(x => x.Status !== 'Done' && daysUntil(parseDate(x['Due Date'])) < 0)
+        .forEach(x => entries.push({ s: 750 + urgency(x['Due Date']) + priBoost(x.Priority), h: cardHtml({
+          cls: 'hi',
+          title: x.Task,
+          meta: `${x.Owner || 'Unassigned'} \u00b7 due ${fmtDue(x['Due Date'])}`,
+          cat: catChip(x.Category),
+          pill: statusPill(x.Status, x['Due Date']) + hushPill(x),
+          goto: 'tasks'
+        }) }));
+
+      // freshly unlocked \ud83d\udd13
+      const readyT = tasks.filter(x => { const d = depInfo(x['Depends On']); return d && d.done && x.Status === 'Not Started'; });
+      const readyS = shop.filter(x => { const d = depInfo(x['Depends On']); return d && d.done && x['Order Status'] === 'Not Ordered'; });
+      [...readyT.map(x => ({ t: x.Task, c: x.Category, g: 'tasks' })),
+       ...readyS.map(x => ({ t: x.Item, c: x.Category, g: 'shopping' }))]
+        .forEach(x => entries.push({ s: 700, h: cardHtml({
+          title: x.t,
+          meta: 'What it was waiting on is settled \u2014 this is up next!',
+          cat: catChip(x.c),
+          pill: `<span class="pill ready">\ud83d\udd13 Ready to start</span>`,
+          goto: x.g
+        }) }));
+
+      // what's next after a decided decision (one suggestion each, most specific wins)
+      decs.filter(x => x.Status === 'Decided').forEach(x => {
+        const id = x['Decision ID'];
+        if (childrenOf(id, true).length) return;
+        const final = x['Final Choice'] || '';
+        if (/^\s*(no|none|skip|nah)\b/i.test(final)) return;
+        const blob = x.Decision + ' ' + final;
+        const pb = playbookFor(blob);
+        if (pb) {
+          entries.push({ s: 620, h: `<div class="card hi">
+            <div class="title">${pb.emoji} ${esc(final || x.Decision)} won \u2014 want the ${esc(pb.name)} starter pack?</div>
+            <div class="meta">Generates the natural next steps, chained to this decision. You review before anything is added.</div>
+            <div class="actions"><button class="btn gold" data-pbsuggest="${pb.key}" data-pbref="${esc(id)}" data-pbreflabel="${esc(x.Decision)}">\u2728 Preview pack</button></div>
+          </div>` });
+        } else if (/dinner|activity|club|spa|brunch|night|backdrop|photo/i.test(blob)) {
+          entries.push({ s: 600, h: `<div class="card">
+            <div class="title">\ud83d\udcc5 Put "${esc(final || x.Decision)}" on the itinerary?</div>
+            <div class="meta">Decided but not scheduled yet \u2014 it'll show the final choice right on the plan.</div>
+            <div class="actions"><button class="btn" data-additin="${esc(id)}" data-adlabel="${esc(final || x.Decision)}">Add to itinerary</button></div>
+          </div>` });
+        } else {
+          entries.push({ s: 580, h: `<div class="card">
+            <div class="title">\u2713 ${esc(x.Decision)} \u2192 ${esc(final)} \u2014 what's next?</div>
+            <div class="meta">Nothing is chained to this yet. Spawn its follow-up in two taps.</div>
+            <div class="actions"><button class="btn secondary" data-nextstep="${esc(id)}" data-ndec="1" data-nlabel="${esc(x.Decision)}">\uff0b Next step</button></div>
+          </div>` });
+        }
+      });
+
+      // high-priority tasks approaching deadline (not overdue \u2014 those are above)
+      tasks.filter(x => x.Status !== 'Done' && x.Priority === 'High')
+        .filter(x => { const n = daysUntil(parseDate(x['Due Date'])); return n !== null && n >= 0 && n <= 14; })
+        .forEach(x => entries.push({ s: 500 + urgency(x['Due Date']) + childrenOf(x['Task ID'], false).length * 15, h: cardHtml({
+          cls: 'hi',
+          title: x.Task,
+          meta: `${x.Owner || 'Unassigned'} \u00b7 due ${fmtDue(x['Due Date'])}`,
+          cat: catChip(x.Category),
+          pill: statusPill(x.Status, x['Due Date']) + hushPill(x),
+          goto: 'tasks'
+        }) }));
+
+      // decisions still collecting votes (soonest deadline first)
+      decs.filter(x => ['Open','Voting'].includes(x.Status) && !followBlockedD(x))
+        .filter(x => { const v = countVotes(x['Decision ID']); return v.total < total; })
+        .forEach(x => entries.push({ s: 400 + urgency(x.Deadline) + childrenOf(x['Decision ID'], true).length * 15, h: cardHtml({
+          title: x.Decision,
+          meta: `Vote by ${fmtDue(x.Deadline)} \u00b7 ${countVotes(x['Decision ID']).total}/${total} voted`,
+          cat: catChip(x.Category),
+          pill: statusPill('Needs votes', x.Deadline) + hushPill(x),
+          goto: 'decisions'
+        }) }));
+
+      // high-priority purchases still unordered (unblocked only)
+      shop.filter(x => x['Order Status'] === 'Not Ordered' && x.Priority === 'High')
+        .filter(x => { const d = depInfo(x['Depends On']); return !d || d.done; })
+        .forEach(x => entries.push({ s: 300 + childrenOf(x['Item ID'], false).length * 15, h: cardHtml({
+          title: x.Item,
+          meta: `${x['Assigned Buyer'] || 'nobody has claimed this yet'}`,
+          cat: catChip(x.Category),
+          pill: statusPill('Need to buy') + hushPill(x),
+          goto: 'shopping'
+        }) }));
+
+      entries.sort((a, b) => b.s - a.s);
+      const queue = entries.slice(0, 8);
+      $('attention').innerHTML = queue.length
+        ? `<div class="note" style="margin:0 2px 10px">Do these in order \u2014 just start at #1 \ud83c\udf3f</div>` +
+          queue.map((e, i) => `<div class="qwrap"><span class="qnum">${i + 1}</span>${e.h}</div>`).join('')
+        : emptyHtml('\ud83c\udf3f','All clear! Nothing needs attention right now.');
+    }
+
+    /* --- decisions + voting --- */
+    function countVotes(decisionId){
+      const rows = (DATA.votes || []).filter(v => v['Decision ID'] === decisionId);
+      const byChoice = {};
+      rows.forEach(v => { byChoice[v.Choice] = (byChoice[v.Choice] || 0) + 1; });
+      const mine = rows.find(v => v.Voter === USER);
+      return { total: rows.length, byChoice, mine: mine ? mine.Choice : null, voters: rows.map(v => v.Voter) };
+    }
+    function renderDecisions(){
+      const open = x => ['Open','Voting'].includes(x.Status);
+      const needsMe = x => open(x) && !followBlockedD(x) && USER && !countVotes(x['Decision ID']).voters.includes(USER);
+      const all = visible([...DATA.decisions]);
+      const openList = all.filter(open).sort((a,b) => scoreDecision(b) - scoreDecision(a));
+      const settled = all.filter(x => !open(x));
+      let seqN = 0;
+      const card = (x => {
+        const id = x['Decision ID'];
+        const opts = getOptions(x);
+        const v = countVotes(id);
+        const fol = String(x.Follows || '').trim();
+        const folParent = fol ? DATA.decisions.find(dd => dd['Decision ID'] === fol) : null;
+        const folBlocked = !!(folParent && folParent.Status !== 'Decided');
+        const votable = open(x) && !folBlocked;
+        const waiting = activePeople().filter(p => !v.voters.includes(p));
+        const followPill = folBlocked
+          ? `<span class="pill warn">\u23f3 after: ${esc(folParent.Decision)}</span>`
+          : (folParent ? `<span class="pill ready">\u21b3 follows: ${esc(folParent.Decision)} \u2192 ${esc(folParent['Final Choice'] || 'decided')}</span>` : '');
+
+        const optionsHtml = opts.length ? `<div class="options">` + opts.map(o => {
+          const c = v.byChoice[o.label] || 0;
+          const pct = v.total ? Math.round(c / v.total * 100) : 0;
+          return `
+          <div class="optwrap">
+            <button class="opt ${v.mine === o.label ? 'mine' : ''}"
+                    data-vote="${esc(id)}" data-choice="${esc(o.label)}" ${votable ? '' : 'disabled'}>
+              <i class="bar" style="width:${pct}%"></i>
+              <span>${esc(o.label)}</span><span class="count">${c}</span>
+            </button>
+            ${o.url ? `<a class="optlink" href="${esc(o.url)}" target="_blank" rel="noopener">\ud83d\udd17</a>` : ''}
+          </div>`;
+        }).join('') + `</div>` : '';
+
+        let votersHtml = '';
+        if (votable && v.total && waiting.length) {
+          votersHtml = `<div class="voters">Voted (${v.total}/${activePeople().length}): ${esc(v.voters.join(', '))}<br>\ud83d\udc40 Still waiting on: ${esc(waiting.join(', '))}</div>`;
+        } else if (v.total) {
+          votersHtml = `<div class="voters">Voted (${v.total}/${activePeople().length}): ${esc(v.voters.join(', '))}</div>`;
+        } else if (votable) {
+          votersHtml = `<div class="voters">No votes yet \u2014 be the first \ud83d\udc8c</div>`;
+        }
+
+        const finalHtml = x['Final Choice']
+          ? `<div class="final">\u2713 Final: ${esc(x['Final Choice'])}</div>` : '';
+
+        const allIn = votable && v.total > 0 && !waiting.length;
+        let actions = '';
+        if (folBlocked) {
+          actions = '';
+        } else if (votable) {
+          const nudge = (v.total && waiting.length)
+            ? `<button class="btn wa" data-nudge="${esc(id)}">Nudge \ud83d\udcac</button>` : '';
+          actions = `<div class="actions">
+            <button class="btn gold" data-decide="${esc(id)}">Close &amp; decide</button>
+            <button class="btn ghost" data-addchoice="${esc(id)}">\uff0b option</button>${nudge}</div>`;
+        } else if (x.Status === 'Decided') {
+          actions = `<div class="actions">
+            <button class="btn wa" data-share="${esc(id)}">Share \ud83d\udcac</button>
+            <button class="btn secondary" data-reopen="${esc(id)}">Reopen voting</button>
+          </div>`;
+        } else {
+          actions = `<div class="actions"><button class="btn secondary" data-reopen="${esc(id)}">Reopen voting</button></div>`;
+        }
+
+        const kids = childrenOf(id, true);
+        const kidsHtml = kids.length
+          ? `<div class="voters">\ud83d\udd17 leads to: ${esc(kids.join(' \u00b7 '))}</div>` : '';
+        const nextBtn = `<div class="actions"><button class="btn ghost" data-nextstep="${esc(id)}" data-ndec="1" data-nlabel="${esc(x.Decision)}">\uff0b Next step</button></div>`;
+        return cardHtml({
+          seq: votable ? ++seqN : 0,
+          title: x.Decision,
+          meta: votable ? 'vote by ' + fmtDue(x.Deadline) : x.Status.toLowerCase(),
+          cat: catChip(x.Category),
+          pill: statusPill(x.Status, votable ? x.Deadline : '')
+            + followPill
+            + (allIn ? `<span class="pill ready">\ud83c\udf89 everyone voted \u2014 ready to close!</span>` : '')
+            + hushPill(x),
+          body: optionsHtml + votersHtml + finalHtml + kidsHtml + actions + nextBtn,
+          edit: { kind: 'decisions', id }
+        });
+      });
+      $('decisionList').innerHTML =
+        (openList.map(card).join('') || emptyHtml('\ud83d\uddf3','Nothing open to vote on \u2014 add a new one!')) +
+        (settled.length ? `<details class="fold"><summary>\u2713 Settled (${settled.length})</summary>${settled.map(card).join('')}</details>` : '');
+    }
+
+    /* --- tasks --- */
+    const TASK_FILTERS = ['All','Mine','Due soon','Done'];
+    function renderTasks(){
+      $('taskFilters').innerHTML = TASK_FILTERS.map(f =>
+        `<button class="${taskFilter === f ? 'active' : ''}" data-tfilter="${f}">${f}</button>`).join('');
+
+      let list = visible([...DATA.tasks]);
+      if (taskFilter === 'Mine') list = list.filter(x => taskCrew(x).includes(USER));
+      if (taskFilter === 'Due soon') list = list.filter(x => {
+        const n = daysUntil(parseDate(x['Due Date']));
+        return x.Status !== 'Done' && n !== null && n <= 7;
+      });
+      if (taskFilter === 'Done') list = list.filter(x => x.Status === 'Done');
+
+      const taskCard = (x => {
+        const id = x['Task ID'];
+        const done = x.Status === 'Done';
+        const dep = depInfo(x['Depends On']);
+        const blocked = dep && !dep.done && !done;
+        const crew = taskCrew(x);
+        const doneBy = splitNames(x['Done By']);
+        const isTeam = crew.length > 1;
+        const iAmCrew = crew.includes(USER);
+
+        let crewHtml = '';
+        if (isTeam) {
+          crewHtml = `<div class="crew">` + crew.map(p => {
+            const star = splitNames(x.Owner).includes(p) ? '\u2b50 ' : '';
+            const did = doneBy.includes(p);
+            return `<span class="${did ? 'did' : ''}">${star}${esc(personLabel(p))}${did ? ' \u2713' : ''}</span>`;
+          }).join('') + `</div>`;
+        }
+        const progress = isTeam
+          ? `<span class="pill ${crew.every(p=>doneBy.includes(p)) ? 'done' : ''}">${crew.filter(p=>doneBy.includes(p)).length}/${crew.length} checked in</span>`
+          : '';
+
+        const actions = (done || blocked) ? '' : `<div class="actions">
+            ${isTeam && iAmCrew ? `<button class="btn ${doneBy.includes(USER) ? 'secondary' : ''}" data-checkoff="${esc(id)}">${doneBy.includes(USER) ? 'Undo my \u2713' : 'My part \u2713'}</button>` : ''}
+            <button class="btn ${isTeam ? 'ghost' : ''}" data-taskdone="${esc(id)}">Done \u2713</button>
+            ${x.Status !== 'In Progress' ? `<button class="btn secondary" data-taskstart="${esc(id)}">Start</button>` : ''}
+            ${!iAmCrew ? `<button class="btn ghost" data-taskmine="${esc(id)}">Assign to me</button>` : ''}
+          </div>`;
+        const kids = childrenOf(id, false);
+        const kidsHtml = kids.length
+          ? `<div class="voters">\ud83d\udd17 leads to: ${esc(kids.join(' \u00b7 '))}</div>` : '';
+        const nextBtn = `<div class="actions"><button class="btn ghost" data-nextstep="${esc(id)}" data-nlabel="${esc(x.Task)}">\uff0b Next step</button></div>`;
+        return cardHtml({
+          seq: x.__seq || 0,
+          cls: x.Priority === 'High' ? 'hi' : '',
+          title: x.Task,
+          meta: `${splitNames(x.Owner).length ? '\u2b50 ' + personLabel(splitNames(x.Owner)[0]) : 'Unassigned'}${isTeam ? ' + ' + (crew.length - splitNames(x.Owner).length) + ' helpers' : ''} \u00b7 due ${fmtDue(x['Due Date'])} \u00b7 ${x.Priority || ''}${x.Notes ? ' \u00b7 ' + x.Notes : ''}`,
+          cat: catChip(x.Category),
+          pill: statusPill(x.Status, done ? '' : x['Due Date']) + progress + depPill(dep, x.Status !== 'Not Started') + hushPill(x),
+          body: crewHtml + kidsHtml + actions + nextBtn,
+          edit: { kind: 'tasks', id }
+        });
+      });
+
+      if (taskFilter === 'Done') {
+        $('taskList').innerHTML = list.map(taskCard).join('') || emptyHtml('\ud83e\uddfa','Nothing completed yet \u2014 go finish something!');
+        return;
+      }
+      const doneList = list.filter(x => x.Status === 'Done');
+      let tSeq = 0;
+      const activeList = list.filter(x => x.Status !== 'Done')
+        .sort((a,b) => scoreTask(b) - scoreTask(a))
+        .map(x => { x.__seq = scoreTask(x) > -100 ? ++tSeq : 0; return x; });
+      $('taskList').innerHTML =
+        (activeList.map(taskCard).join('') || emptyHtml('\ud83e\uddfa',`Nothing here for \u201c${esc(taskFilter)}\u201d.`)) +
+        (doneList.length ? `<details class="fold"><summary>\u2713 Completed (${doneList.length})</summary>${doneList.map(taskCard).join('')}</details>` : '');
+    }
+
+    /* --- shopping + budget (segmented) --- */
+    const SHOP_FILTERS = ['All','Need to buy','Ordered','Received','Mine'];
+    function renderShopping(){
+      $('segItems').classList.toggle('active', shopSeg === 'items');
+      $('segBudget').classList.toggle('active', shopSeg === 'budget');
+      $('shopItemsWrap').style.display = shopSeg === 'items' ? '' : 'none';
+      $('budgetWrap').style.display = shopSeg === 'budget' ? '' : 'none';
+      if (shopSeg === 'budget') { renderBudget(); return; }
+
+      $('shopFilters').innerHTML = SHOP_FILTERS.map(f =>
+        `<button class="${shopFilter === f ? 'active' : ''}" data-sfilter="${f}">${f}</button>`).join('');
+
+      let list = visible([...DATA.shopping]);
+      if (shopFilter === 'Need to buy') list = list.filter(x => x['Order Status'] === 'Not Ordered');
+      if (shopFilter === 'Ordered') list = list.filter(x => x['Order Status'] === 'Ordered' && x['Received?'] !== 'Yes');
+      if (shopFilter === 'Received') list = list.filter(x => x['Received?'] === 'Yes');
+      if (shopFilter === 'Mine') list = list.filter(x => x['Assigned Buyer'] === USER);
+
+      const shopCard = (x => {
+        const id = x['Item ID'];
+        const received = x['Received?'] === 'Yes';
+        const dep = depInfo(x['Depends On']);
+        const blocked = dep && !dep.done && x['Order Status'] === 'Not Ordered';
+        const cost = x['Actual Cost'] ? ` \u00b7 paid ${esc(x['Actual Cost'])}` :
+                     (x['Est. Cost'] ? ` \u00b7 est ${esc(x['Est. Cost'])}` : '');
+        const status = received ? 'Received' :
+                       (x['Order Status'] === 'Not Ordered' ? 'Need to buy' : x['Order Status']);
+        const receiptChip = x['Receipt ID']
+          ? `<a class="pill" style="text-decoration:none" href="https://drive.google.com/file/d/${esc(x['Receipt ID'])}/view" target="_blank" rel="noopener">\ud83e\uddfe receipt</a>`
+          : '';
+        const actions = blocked ? '' : `<div class="actions">
+            ${!received && !x['Assigned Buyer'] ? `<button class="btn secondary" data-claim="${esc(id)}">I'll get it \ud83d\ude4b\u200d\u2640\ufe0f</button>` : ''}
+            ${!received && x['Order Status'] === 'Not Ordered' ? `<button class="btn" data-ordered="${esc(id)}">Mark ordered</button>` : ''}
+            ${!received && x['Order Status'] === 'Ordered' ? `<button class="btn" data-received="${esc(id)}">Mark received</button>` : ''}
+            ${!x['Receipt ID'] ? `<button class="btn ghost" data-receipt="${esc(id)}">\ud83e\uddfe Add receipt</button>` : ''}
+          </div>`;
+        const kids = childrenOf(id, false);
+        const kidsHtml = kids.length
+          ? `<div class="voters">\ud83d\udd17 leads to: ${esc(kids.join(' \u00b7 '))}</div>` : '';
+        const nextBtn = `<div class="actions"><button class="btn ghost" data-nextstep="${esc(id)}" data-nlabel="${esc(x.Item)}">\uff0b Next step</button></div>`;
+        return cardHtml({
+          seq: x.__seq || 0,
+          cls: x.Priority === 'High' ? 'hi' : '',
+          title: x.Item,
+          meta: `qty ${x.Qty} \u00b7 ${x['Assigned Buyer'] || 'unclaimed'}${cost}${x.Notes ? ' \u00b7 ' + x.Notes : ''}`,
+          cat: catChip(x.Category),
+          pill: statusPill(status) + receiptChip + depPill(dep, x['Order Status'] !== 'Not Ordered') + hushPill(x),
+          body: kidsHtml + actions + nextBtn,
+          edit: { kind: 'shopping', id }
+        });
+      });
+
+      const isDoneItem = x => x['Received?'] === 'Yes' || x['Order Status'] === 'Cancelled';
+      if (shopFilter === 'All' || shopFilter === 'Mine') {
+        const doneItems = list.filter(isDoneItem);
+        let sSeq = 0;
+        const activeItems = list.filter(x => !isDoneItem(x))
+          .sort((a,b) => scoreShop(b) - scoreShop(a))
+          .map(x => { x.__seq = scoreShop(x) > -100 ? ++sSeq : 0; return x; });
+        $('shoppingList').innerHTML =
+          (activeItems.map(shopCard).join('') || emptyHtml('\ud83d\udecd',`Nothing here for \u201c${esc(shopFilter)}\u201d.`)) +
+          (doneItems.length ? `<details class="fold"><summary>\u2713 Done (${doneItems.length})</summary>${doneItems.map(shopCard).join('')}</details>` : '');
+      } else {
+        $('shoppingList').innerHTML = list.map(shopCard).join('') || emptyHtml('\ud83d\udecd',`Nothing here for \u201c${esc(shopFilter)}\u201d.`);
+      }
+    }
+
+    function renderBudget(){
+      const ppl = activePeople();
+      const n = ppl.length || 1;
+      const totalActual = DATA.shopping.reduce((sm,x) => sm + money(x['Actual Cost']), 0);
+      const totalEst = DATA.shopping.reduce((sm,x) => sm + (money(x['Actual Cost']) || money(x['Est. Cost'])), 0);
+      const share = totalActual / n;
+
+      const paidItems = {}, sent = {}, received = {};
+      ppl.forEach(p => { paidItems[p] = 0; sent[p] = 0; received[p] = 0; });
+      DATA.shopping.forEach(x => {
+        const b = x['Assigned Buyer'], c = money(x['Actual Cost']);
+        if (c && b && paidItems[b] !== undefined) paidItems[b] += c;
+      });
+      (DATA.payments || []).forEach(p => {
+        const a = money(p.Amount);
+        if (!a) return;
+        if (sent[p.From] !== undefined) sent[p.From] += a;
+        if (received[p.To] !== undefined) received[p.To] += a;
+      });
+
+      // net > 0: the group owes them. net < 0: they still owe.
+      const net = {};
+      ppl.forEach(p => { net[p] = (paidItems[p] + sent[p]) - share - received[p]; });
+      const outstanding = ppl.reduce((sm,p) => sm + Math.max(0, -net[p]), 0);
+      const topCreditor = [...ppl].sort((a,b) => net[b] - net[a])[0];
+      const rows = [...ppl].sort((a,b) => net[a] - net[b]);
+
+      const payments = [...(DATA.payments || [])].reverse();
+
+      $('budgetView').innerHTML = `
+        <div class="money-grid">
+          <div class="kpi"><span>Total spent</span><strong>${fmtMoney(totalActual)}</strong></div>
+          <div class="kpi"><span>Estimated total</span><strong>${fmtMoney(totalEst)}</strong></div>
+          <div class="kpi"><span>Per person</span><strong>${fmtMoney(share)}</strong></div>
+          <div class="kpi"><span>Outstanding</span><strong>${fmtMoney(outstanding)}</strong></div>
+        </div>
+        <div class="card">
+          <div class="title">Who owes what</div>
+          ${rows.map(p => {
+            const v = net[p];
+            const status = Math.abs(v) < 0.01 ? '<span class="back">settled \u2713</span>'
+              : v < 0 ? `<span class="owes">owes ${fmtMoney(-v)}</span>`
+              : `<span class="back">owed ${fmtMoney(v)}</span>`;
+            return `<div class="b-row">
+              <span class="who">${personDot(p)}${esc(personLabel(p))}</span>
+              <span class="nums">bought ${fmtMoney(paidItems[p])} \u00b7 sent ${fmtMoney(sent[p])}<br>${status}</span>
+            </div>`;
+          }).join('')}
+          ${outstanding > 0.01 && topCreditor && net[topCreditor] > 0.01
+            ? `<div class="note">\ud83d\udca1 If you owe, e-transfer ${esc(personLabel(topCreditor))} \u2014 they're owed the most (${fmtMoney(net[topCreditor])}). Then tap \ud83d\udcb8 Record a payment.</div>`
+            : `<div class="note">Everything is squared up \ud83c\udf3f</div>`}
+        </div>
+        ${payments.length ? `<div class="card">
+          <div class="title">Payments</div>
+          ${payments.map(p => `<div class="b-row">
+              <span>${esc(personLabel(p.From))} \u2192 ${esc(personLabel(p.To))}${p.Note ? `<br><span class="nums">${esc(p.Note)}</span>` : ''}</span>
+              <span class="who">${fmtMoney(money(p.Amount))}
+                <button class="pencil" style="position:static;margin-left:6px" data-edit="payments" data-id="${esc(p['Payment ID'])}">\u270e</button>
+              </span>
+            </div>`).join('')}
+        </div>` : ''}
+        ${(() => {
+          const purchases = DATA.shopping.filter(x => money(x['Actual Cost']) > 0);
+          return purchases.length ? `<div class="card">
+            <div class="title">Purchases</div>
+            ${purchases.map(x => `<div class="b-row">
+                <span>${esc(x.Item)}${x['Receipt ID'] ? ` <a href="https://drive.google.com/file/d/${esc(x['Receipt ID'])}/view" target="_blank" rel="noopener">\ud83e\uddfe</a>` : ''}<br><span class="nums">${esc(x['Assigned Buyer'] || '\u2014')}</span></span>
+                <span class="who">${fmtMoney(money(x['Actual Cost']))}</span>
+              </div>`).join('')}
+          </div>` : emptyHtml('\ud83e\uddfe', "No purchases yet. Add an Actual Cost (or snap a receipt) on any item and it shows up here.");
+        })()}
+        <div class="note">Math: what you bought for the group + payments you sent, minus your equal share and payments sent to you. The buyer of each item is treated as its payer.</div>
+      `;
+    }
+
+    /* --- weekend + final + packing + calendar (segmented) --- */
+    function linkedDecision(x){
+      const ref = String(x.Decision || '').trim();
+      if (!ref) return null;
+      return DATA.decisions.find(dd => dd['Decision ID'] === ref) || null;
+    }
+    function renderWeekend(){
+      $('segItin').classList.toggle('active', planSeg === 'itinerary');
+      $('segFinal').classList.toggle('active', planSeg === 'final');
+      $('segPack').classList.toggle('active', planSeg === 'packing');
+      $('segCal').classList.toggle('active', planSeg === 'calendar');
+      $('itinWrap').style.display = planSeg === 'itinerary' ? '' : 'none';
+      $('finalWrap').style.display = planSeg === 'final' ? '' : 'none';
+      $('packWrap').style.display = planSeg === 'packing' ? '' : 'none';
+      $('calWrap').style.display = planSeg === 'calendar' ? '' : 'none';
+      if (planSeg === 'packing') { renderPacking(); return; }
+      if (planSeg === 'calendar') { renderCalendar(); return; }
+      if (planSeg === 'final') { renderFinal(); return; }
+
+      const groups = [];
+      const byDay = {};
+      visible(DATA.weekend).forEach(x => {
+        if (!byDay[x.Day]) { byDay[x.Day] = []; groups.push(x.Day); }
+        byDay[x.Day].push(x);
+      });
+      $('weekendList').innerHTML = groups.map(day => {
+        const m = DAY_META.find(mm => mm[0].test(day)) || [null,'#eef3ed','#597a5d','\ud83c\udf3f',''];
+        return `
+        <div class="day-head" style="background:${m[1]};color:${m[2]}">
+          <span>${m[3]}</span><span>${esc(day)}</span><small>${m[4]}</small>
+        </div>
+        ${byDay[day].map(x => {
+          const dec = linkedDecision(x);
+          let decHtml = '';
+          if (dec) {
+            decHtml = (dec.Status === 'Decided' && dec['Final Choice'])
+              ? `<div class="final">\u2713 ${esc(dec['Final Choice'])}</div>`
+              : `<span class="pill warn">\ud83d\uddf3 awaiting: ${esc(dec.Decision)}</span>`;
+          }
+          return cardHtml({
+            title: `${x.Time} \u2014 ${x.Plan}`,
+            meta: `${x.Location}${x['Dress Code'] ? ' \u00b7 \ud83d\udc57 ' + x['Dress Code'] : ''}`,
+            pill: statusPill(x.Status) + hushPill(x),
+            body: decHtml,
+            edit: x['Item ID'] ? { kind: 'weekend', id: x['Item ID'] } : null
+          });
+        }).join('')}
+      `;}).join('') || emptyHtml('\ud83c\udfd5','No plans yet \u2014 the weekend is a blank canvas.');
+    }
+
+    function renderFinal(){
+      const decided = DATA.decisions.filter(x => x.Status === 'Decided' && x['Final Choice']);
+      const voting = DATA.decisions.filter(x => ['Open','Voting'].includes(x.Status));
+
+      const decidedHtml = decided.length
+        ? `<div class="card"><div class="title">Locked in \u2713</div>` +
+          decided.map(x => `<div class="b-row">
+              <span>${isSurprise(x) ? '\ud83e\udd2b ' : ''}${esc(x.Decision)}</span>
+              <span class="who">${esc(x['Final Choice'])}</span>
+            </div>`).join('') + `</div>`
+        : emptyHtml('\ud83d\uddf3','Nothing locked in yet \u2014 the plan builds itself here as votes close.');
+
+      const votingHtml = voting.length
+        ? `<div class="card"><div class="title">Still deciding</div>
+            <div class="meta">${voting.map(x => esc(x.Decision)).join(' \u00b7 ')}</div>
+           </div>`
+        : '';
+
+      const groups = [];
+      const byDay = {};
+      DATA.weekend.forEach(x => {
+        if (!byDay[x.Day]) { byDay[x.Day] = []; groups.push(x.Day); }
+        byDay[x.Day].push(x);
+      });
+      const itinHtml = groups.map(day => {
+        const m = DAY_META.find(mm => mm[0].test(day)) || [null,'#eef3ed','#597a5d','\ud83c\udf3f',''];
+        return `<div class="day-head" style="background:${m[1]};color:${m[2]}">
+            <span>${m[3]}</span><span>${esc(day)}</span><small>${m[4]}</small>
+          </div>
+          <div class="card">` +
+          byDay[day].map(x => {
+            const dec = linkedDecision(x);
+            const fin = dec && dec.Status === 'Decided' && dec['Final Choice']
+              ? ` \u2192 <b>${esc(dec['Final Choice'])}</b>`
+              : (dec ? ' \u00b7 <i>voting</i>' : '');
+            return `<div class="b-row"><span>${isSurprise(x) ? '\ud83e\udd2b ' : ''}${esc(x.Time)} \u2014 ${esc(x.Plan)}${fin}</span></div>`;
+          }).join('') + `</div>`;
+      }).join('');
+
+      $('finalView').innerHTML = decidedHtml + votingHtml + itinHtml;
+    }
+
+    /** Shareable recap. Surprise-flagged items are ALWAYS left out. */
+    function buildFinalText(){
+      const lines = ['\ud83c\udfd5 CAMP SAUDIA \u2014 THE PLAN SO FAR \u2728', 'Oct 23\u201325 \u00b7 Friday Harbour', ''];
+      const decided = DATA.decisions.filter(x => x.Status === 'Decided' && x['Final Choice'] && !isSurprise(x));
+      decided.forEach(x => lines.push(`\u2713 ${x.Decision}: ${x['Final Choice']}`));
+      const voting = DATA.decisions.filter(x => ['Open','Voting'].includes(x.Status) && !isSurprise(x));
+      if (voting.length) lines.push(`\ud83d\uddf3 Still voting: ${voting.map(x => x.Decision).join(', ')}`);
+      const groups = [];
+      const byDay = {};
+      DATA.weekend.filter(x => !isSurprise(x)).forEach(x => {
+        if (!byDay[x.Day]) { byDay[x.Day] = []; groups.push(x.Day); }
+        byDay[x.Day].push(x);
+      });
+      groups.forEach(day => {
+        lines.push('', day.toUpperCase());
+        byDay[day].forEach(x => {
+          const dec = linkedDecision(x);
+          const fin = dec && dec.Status === 'Decided' && dec['Final Choice'] ? ` \u2192 ${dec['Final Choice']}` : '';
+          lines.push(`${x.Time} \u2014 ${x.Plan}${fin}`);
+        });
+      });
+      if (DATA.appUrl) lines.push('', 'Full plan: ' + DATA.appUrl);
+      return lines.join('\n');
+    }
+
+    const CAL_COLORS = { d: '#c2a15b', t: '#6f8f72', w: '#d98cab' };
+    function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+    function calIndex(){
+      const idx = {};
+      const add = (dateStr, type, label, go) => {
+        const d = parseDate(dateStr);
+        if (!d) return;
+        (idx[iso(d)] = idx[iso(d)] || []).push({ type, label, go });
+      };
+      visible(DATA.decisions).filter(x => ['Open','Voting'].includes(x.Status))
+        .forEach(x => add(x.Deadline, 'd', '\ud83d\uddf3 Vote closes: ' + x.Decision, 'decisions'));
+      visible(DATA.tasks).filter(x => x.Status !== 'Done')
+        .forEach(x => add(x['Due Date'], 't', '\u2705 ' + x.Task + (x.Owner ? ' \u2014 ' + x.Owner : ''), 'tasks'));
+      const DAY_DATES = { fri: '2026-10-23', sat: '2026-10-24', sun: '2026-10-25' };
+      visible(DATA.weekend).forEach(x => {
+        const key = Object.keys(DAY_DATES).find(k => new RegExp(k, 'i').test(x.Day));
+        if (key) add(DAY_DATES[key], 'w', '\ud83c\udfd5 ' + x.Time + ' ' + x.Plan, 'weekend');
+      });
+      return idx;
+    }
+    function renderCalendar(){
+      const idx = calIndex();
+      if (!calMonth) {
+        const t = today();
+        calSel = iso(t);
+        // If today is empty, open on the next day that actually has something.
+        if (!idx[calSel]) {
+          const upcoming = Object.keys(idx).filter(k => k >= calSel).sort()[0];
+          if (upcoming) calSel = upcoming;
+        }
+        const selD = parseDate(calSel) || t;
+        calMonth = new Date(selD.getFullYear(), selD.getMonth(), 1);
+      }
+      const y = calMonth.getFullYear(), m = calMonth.getMonth();
+      $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+      const dows = ['S','M','T','W','T','F','S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+      const first = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayIso = iso(today());
+      let cells = '';
+      for (let i = 0; i < first; i++) cells += `<div class="cal-day blank"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dIso = iso(new Date(y, m, day));
+        const items = idx[dIso] || [];
+        const isWknd = dIso >= '2026-10-23' && dIso <= '2026-10-25';
+        const cls = ['cal-day',
+          items.length ? 'has' : '',
+          dIso === todayIso ? 'today' : '',
+          dIso === calSel ? 'sel' : '',
+          isWknd ? 'wknd' : ''].filter(Boolean).join(' ');
+        const dots = items.slice(0,4).map(it => `<i style="background:${CAL_COLORS[it.type]}"></i>`).join('');
+        cells += `<div class="${cls}" data-calday="${dIso}">${day}<span class="cal-dots">${dots}</span></div>`;
+      }
+      $('calGrid').innerHTML = dows + cells;
+
+      const selItems = idx[calSel] || [];
+      const selDate = parseDate(calSel);
+      $('calDayTitle').textContent = selDate
+        ? selDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+        : 'Agenda';
+      $('calAgenda').innerHTML = selItems.length
+        ? selItems.map(it => `<div class="card" data-goto="${it.go}">
+            <div class="title" style="font-size:14px">${esc(it.label)}</div>
+          </div>`).join('')
+        : emptyHtml('\ud83c\udf3f','Nothing on this day.');
+    }
+
+    function renderPacking(){
+      const list = [...(DATA.packing || [])].sort((a,b) => (a.Status==='Packed') - (b.Status==='Packed'));
+      $('packingList').innerHTML = list.map(x => {
+        const id = x['Item ID'];
+        const packed = x.Status === 'Packed';
+        const actions = packed ? '' : `<div class="actions">
+            ${!x["Who's Bringing"] ? `<button class="btn secondary" data-bring="${esc(id)}">I'll bring it \ud83c\udf92</button>` : ''}
+            <button class="btn" data-packed="${esc(id)}">Packed \u2713</button>
+          </div>`;
+        return cardHtml({
+          title: x.Item,
+          meta: `${x["Who's Bringing"] || 'nobody yet'}${x.Notes ? ' \u00b7 ' + x.Notes : ''}`,
+          pill: statusPill(x.Status || 'To pack'),
+          body: actions,
+          edit: { kind: 'packing', id }
+        });
+      }).join('') || emptyHtml('\ud83c\udf92','Packing list is empty \u2014 add the essentials!');
+    }
+
+    /* --- snaps --- */
+    function renderSnaps(){
+      const photos = [...(DATA.photos || [])].sort((a,b) =>
+        (new Date(b.Timestamp) || 0) - (new Date(a.Timestamp) || 0));
+      $('snapGrid').innerHTML = photos.map(p => {
+        const fid = p['File ID'];
+        const d = new Date(p.Timestamp);
+        const when = isNaN(d) ? '' : ' \u00b7 ' + d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+        return `<div class="snap">
+          <button class="x" data-delphoto="${esc(p['Photo ID'])}">\u2715</button>
+          <a href="https://drive.google.com/file/d/${esc(fid)}/view" target="_blank" rel="noopener">
+            <img src="${IMG_PLACEHOLDER}" data-fid="${esc(fid)}" loading="lazy" alt="${esc(p.Caption || 'snap')}">
+          </a>
+          <div class="cap">${esc(p.Caption || '')}
+            <div class="by">${esc(p['Posted By'] || '')}${when}</div>
+          </div>
+        </div>`;
+      }).join('') || emptyHtml('\ud83d\udcf7','No snaps yet! Post the first one \u2014 outfit checks, decor finds, anything.');
+    }
+
+    let pendingReceiptId = null;
+    async function handleReceipt(file){
+      if (!file || !pendingReceiptId) return;
+      const itemId = pendingReceiptId;
+      pendingReceiptId = null;
+      const item = DATA.shopping.find(x => x['Item ID'] === itemId);
+      let cost = '';
+      if (item && !money(item['Actual Cost'])) {
+        cost = prompt('How much was it? (optional \u2014 fills in the cost)') ?? '';
+      }
+      busy(true);
+      try {
+        const dataUrl = await resizeImage(file, 1600, .85);
+        google.script.run
+          .withSuccessHandler(() => load('Receipt saved \ud83e\uddfe', true))
+          .withFailureHandler(e => { busy(false); toast('Upload failed: ' + (e.message || 'try again')); })
+          .uploadReceipt(itemId, dataUrl.split(',')[1], 'image/jpeg', cost);
+      } catch (e) {
+        busy(false);
+        toast("Couldn't read that photo \u2014 try a different one.");
+      }
+    }
+
+    async function handlePhoto(file){
+      if (!file) return;
+      if (!USER) { showPicker(); return; }
+      const caption = prompt('Add a caption? (optional)') ?? '';
+      busy(true);
+      try {
+        const dataUrl = await resizeImage(file, 1600, .85);
+        const base64 = dataUrl.split(',')[1];
+        google.script.run
+          .withSuccessHandler(() => load('Posted \ud83d\udcf8', true))
+          .withFailureHandler(e => { busy(false); toast('Upload failed: ' + (e.message || 'try again')); })
+          .uploadPhoto(base64, 'image/jpeg', caption, USER);
+      } catch (e) {
+        busy(false);
+        toast('Couldn\'t read that photo \u2014 try a different one.');
+      }
+    }
+    function resizeImage(file, maxDim, quality){
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    /* ------------------------------------------------------ forms (CRUD) */
+    const SURPRISE_FIELD = ['Surprise?','select',{opts:['No','Yes'],hint:'kept out of shared recaps \ud83e\udd2b'}];
+    const FORMS = {
+      decisions: {
+        title: 'Decision', idHeader: 'Decision ID',
+        fields: [
+          ['Decision','text',{req:1}],
+          ['Category','text'],
+          ['__options','options',{hint:'each option can have its own link'}],
+          ['Deadline','date'],
+          ['Status','select',{opts:['Open','Voting','Closed','Decided']}],
+          ['Final Choice','text'],
+          ['Owner','people'],
+          ['Follows','decsel',{hint:'opens for voting after another decision is decided'}],
+          SURPRISE_FIELD
+        ]
+      },
+      tasks: {
+        title: 'Task', idHeader: 'Task ID',
+        fields: [
+          ['Task','text',{req:1}],
+          ['Category','text'],
+          ['Owner','people',{hint:'\u2b50 head owner'}],
+          ['Helpers','multi',{hint:'everyone who has a part to do'}],
+          ['Status','select',{opts:['Not Started','In Progress','Waiting','Done']}],
+          ['Due Date','date'],
+          ['Priority','select',{opts:['High','Medium','Low']}],
+          ['Depends On','deps',{hint:'waits for a decision or another task'}],
+          SURPRISE_FIELD,
+          ['Notes','textarea']
+        ]
+      },
+      shopping: {
+        title: 'Shopping item', idHeader: 'Item ID',
+        fields: [
+          ['Item','text',{req:1}],
+          ['Category','select',{opts:['Attire','Decor','Paint & Sip','Matcha Bar','Food','Dining','Games','House'],free:1}],
+          ['Qty','number'],
+          ['Assigned Buyer','people'],
+          ['Priority','select',{opts:['High','Medium','Low']}],
+          ['Order Status','select',{opts:['Not Ordered','Ordered','Hold','Cancelled']}],
+          ['Received?','select',{opts:['No','Yes']}],
+          ['Est. Cost','text'],
+          ['Actual Cost','text'],
+          ['Split Between','number'],
+          ['Depends On','deps',{hint:'waits for a decision or a task'}],
+          SURPRISE_FIELD,
+          ['Notes','textarea']
+        ]
+      },
+      weekend: {
+        title: 'Itinerary item', idHeader: 'Item ID',
+        fields: [
+          ['Day','select',{opts:['Friday Oct 23','Saturday Oct 24','Sunday Oct 25']}],
+          ['Time','text',{hint:'e.g. 8:00\u20139:00 PM'}],
+          ['Plan','text',{req:1}],
+          ['Location','text'],
+          ['Dress Code','text'],
+          ['Status','select',{opts:['Planned','Decide','Book','Booked','Done']}],
+          ['Decision','decsel',{hint:'the vote that settles this slot \u2014 its result shows here once decided'}],
+          SURPRISE_FIELD
+        ]
+      },
+      packing: {
+        title: 'Packing item', idHeader: 'Item ID',
+        fields: [
+          ['Item','text',{req:1}],
+          ["Who's Bringing",'people'],
+          ['Status','select',{opts:['To pack','Packed']}],
+          ['Notes','textarea']
+        ]
+      }
+    };
+    FORMS.payments = {
+      title: 'Payment', idHeader: 'Payment ID',
+      fields: [
+        ['From','people',{req:1}],
+        ['To','people',{req:1,hint:'who you sent it to'}],
+        ['Amount','number',{req:1}],
+        ['Note','text',{hint:'e.g. airbnb share'}],
+        ['Date','text']
+      ]
+    };
+    FORMS.profile = {
+      title: 'My planning profile', idHeader: 'Name',
+      fields: [
+        ['Name','text',{req:1,hint:'renaming updates all your votes & tasks too'}],
+        ['Emoji','emoji'],
+        ['Colour','swatch'],
+        ['Role','text',{hint:'e.g. MOH, Decor lead, Matcha Queen'}]
+      ]
+    };
+    let formCtx = null;
+
+    function openProfile(){
+      if (!USER) { showPicker(); return; }
+      const rec = personObj(USER) || { Name: USER };
+      formCtx = { kind: 'profile', id: USER };
+      $('formTitle').textContent = 'My planning profile \ud83c\udf38';
+      $('formFields').innerHTML = FORMS.profile.fields.map(([name, type, o]) =>
+        fieldHtml(name, type, o, rec[name])).join('');
+      $('formDelete').style.display = 'none';
+      $('formOverlay').classList.add('open');
+    }
+
+    function depOptions(excludeId){
+      const ds = DATA.decisions.map(x => [x['Decision ID'], `\ud83d\uddf3 ${x['Decision ID']} \u2014 ${x.Decision}`]);
+      const ts = DATA.tasks.filter(x => x['Task ID'] !== excludeId)
+        .map(x => [x['Task ID'], `\u2705 ${x['Task ID']} \u2014 ${x.Task}`]);
+      const ss = DATA.shopping.filter(x => x['Item ID'] !== excludeId)
+        .map(x => [x['Item ID'], `\ud83d\udecd ${x['Item ID']} \u2014 ${x.Item}`]);
+      return [['', '\u2014 none \u2014'], ...ds, ...ts, ...ss];
+    }
+
+    function fieldHtml(name, type, o, val, excludeId){
+      o = o || {};
+      const v = esc(val ?? '');
+      let input = '';
+      if (type === 'deps') {
+        input = `<select name="${esc(name)}">` +
+          depOptions(excludeId).map(([ov, lbl]) =>
+            `<option value="${esc(ov)}" ${String(val ?? '') === ov ? 'selected' : ''}>${esc(lbl)}</option>`).join('') +
+          `</select><div id="depSugg"></div>`;
+      } else if (type === 'decsel') {
+        const dopts = [['', '\u2014 none \u2014'], ...DATA.decisions
+          .filter(x => x['Decision ID'] !== excludeId)
+          .map(x => [x['Decision ID'], `\ud83d\uddf3 ${x['Decision ID']} \u2014 ${x.Decision}`])];
+        input = `<select name="${esc(name)}">` +
+          dopts.map(([ov, lbl]) =>
+            `<option value="${esc(ov)}" ${String(val ?? '').trim() === ov ? 'selected' : ''}>${esc(lbl)}</option>`).join('') +
+          `</select>`;
+      } else if (type === 'multi') {
+        const sel = splitNames(val);
+        input = `<input type="hidden" name="${esc(name)}" value="${v}">
+          <div class="mchips">` +
+          activePeople().map(p =>
+            `<button type="button" class="mchip ${sel.includes(p) ? 'on' : ''}" data-multipick="${esc(p)}" data-target="${esc(name)}">${esc(personLabel(p))}</button>`).join('') +
+          `</div>`;
+      } else if (type === 'options') {
+        const opts = (window.__optSeed && window.__optSeed.length) ? window.__optSeed : [{label:'',url:''},{label:'',url:''}];
+        input = `<div id="optRows">` + opts.map(o => optRowHtml(o.label, o.url)).join('') + `</div>
+          <button type="button" class="add-btn" data-addopt="1">+ option</button>`;
+      } else if (type === 'emoji') {
+        input = `<input type="text" name="${esc(name)}" value="${v}" maxlength="4" placeholder="pick one or type your own">
+          <div class="emoji-row">` +
+          PROFILE_EMOJIS.map(em => `<button type="button" data-emojipick="${em}" data-target="${esc(name)}">${em}</button>`).join('') +
+          `</div>`;
+      } else if (type === 'swatch') {
+        input = `<input type="hidden" name="${esc(name)}" value="${v}">
+          <div class="swatch-row">` +
+          PROFILE_COLORS.map(c =>
+            `<button type="button" class="${String(val ?? '') === c ? 'sel' : ''}" data-swatchpick="${c}" data-target="${esc(name)}" style="background:${c}"></button>`).join('') +
+          `</div>`;
+      } else if (type === 'select' || type === 'people') {
+        const opts = type === 'people' ? ['', ...activePeople()] : (o.free ? ['', ...o.opts] : o.opts);
+        input = `<select name="${esc(name)}">` +
+          opts.map(x => `<option ${String(val ?? '') === x ? 'selected' : ''}>${esc(x)}</option>`).join('') +
+          `</select>`;
+        if (o.free && val && !opts.includes(val)) {
+          input = input.replace('</select>', `<option selected>${v}</option></select>`);
+        }
+      } else if (type === 'textarea') {
+        input = `<textarea name="${esc(name)}">${v}</textarea>`;
+      } else if (type === 'date') {
+        const d = parseDate(val);
+        const iso = d ? d.toISOString().slice(0,10) : '';
+        input = `<input type="date" name="${esc(name)}" value="${iso}">`;
+      } else {
+        input = `<input type="${type}" name="${esc(name)}" value="${v}">`;
+      }
+      return `<div class="field"><label>${esc(name)}${o.req ? ' *' : ''}${o.hint ? ` <span style="font-weight:400">\u00b7 ${esc(o.hint)}</span>` : ''}</label>${input}</div>`;
+    }
+
+    function optRowHtml(label, url){
+      return `<div class="opt-row">
+        <input type="text" class="lbl" placeholder="option" value="${esc(label || '')}">
+        <input type="url" class="lnk" placeholder="link (optional)" value="${esc(url || '')}">
+        <button type="button" class="rm" data-rmopt="1">\u2715</button>
+      </div>`;
+    }
+
+    function openForm(kind, id, seed){
+      const cfgF = FORMS[kind];
+      const rec = id ? DATA[kind].find(x => x[cfgF.idHeader] === id) : null;
+      formCtx = { kind, id: id || null };
+      window.__optSeed = (kind === 'decisions')
+        ? (rec ? getOptions(rec) : (seed && seed.__options) || null)
+        : null;
+      $('formTitle').textContent = (rec ? 'Edit ' : 'New ') + cfgF.title.toLowerCase();
+      $('formFields').innerHTML = cfgF.fields.map(([name, type, o]) =>
+        fieldHtml(name, type, o,
+          rec ? rec[name]
+              : (seed && seed[name] !== undefined ? seed[name] : (o && o.opts ? o.opts[0] : '')),
+          id)).join('');
+      window.__optSeed = null;
+      $('formDelete').style.display = rec ? 'inline' : 'none';
+      $('formOverlay').classList.add('open');
+
+      // \u2728 inline link suggestion: watch the title field, suggest a parent
+      const titleField = kind === 'tasks' ? 'Task' : (kind === 'shopping' ? 'Item' : null);
+      if (titleField && $('formFields').querySelector('#depSugg')) {
+        const tEl = document.querySelector(`#formFields [name="${CSS.escape(titleField)}"]`);
+        const dEl = document.querySelector('#formFields [name="Depends On"]');
+        const suggest = () => {
+          const box = $('depSugg');
+          if (!box || !tEl || !dEl) return;
+          if (dEl.value) { box.innerHTML = ''; return; }   // already linked
+          const best = bestParentFor(tEl.value, id);
+          box.innerHTML = best
+            ? `<button type="button" class="pill ready" style="border:0;cursor:pointer" data-sugglink="${esc(best.ref)}">\u2728 looks related to \u201c${esc(best.label)}\u201d \u2014 link it</button>`
+            : '';
+        };
+        let deb;
+        tEl.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(suggest, 350); });
+        dEl.addEventListener('change', suggest);
+        suggest();   // run once for pre-filled titles (e.g. chat import)
+      }
+    }
+    function closeForm(){
+      $('formOverlay').classList.remove('open');
+      formCtx = null;
+      if (window.__impReturn) {
+        window.__impReturn = false;
+        const pending = IMPORT_ITEMS.some(it => !it.used && !it.skipped);
+        renderImportResults();
+        if (pending || IMPORT_ITEMS.length) $('importOverlay').classList.add('open');
+      }
+    }
+
+    function saveForm(){
+      const cfgF = FORMS[formCtx.kind];
+      const changes = {};
+      let missing = null;
+      cfgF.fields.forEach(([name, type, o]) => {
+        if (type === 'options') return; // handled below from the option rows
+        const el = document.querySelector(`#formFields [name="${CSS.escape(name)}"]`);
+        const val = el ? el.value.trim() : '';
+        if (o && o.req && !val) missing = name;
+        changes[name] = val;
+      });
+      if (formCtx.kind === 'decisions') {
+        const rows = [...document.querySelectorAll('#optRows .opt-row')].map(r => ({
+          label: r.querySelector('.lbl').value.trim(),
+          url: r.querySelector('.lnk').value.trim()
+        })).filter(o => o.label);
+        changes['Options / Notes'] = rows.map(o => o.label).join(' / ');
+        changes['Options Data'] = rows.length ? JSON.stringify(rows) : '';
+      }
+      if (missing) { toast(missing + ' is required'); return; }
+
+      const ctx = formCtx;           // capture BEFORE closeForm() clears it
+      if (ctx.kind === 'profile') {
+        const newName = changes.Name;
+        if (newName !== ctx.id && activePeople().includes(newName)) {
+          toast(`"${newName}" is already taken`); return;
+        }
+        closeForm();
+        busy(true);
+        google.script.run
+          .withSuccessHandler(res => {
+            USER = (res && res.name) || newName;
+            localStorage.setItem('bachUser', USER);
+            load('Profile saved \u2728', true);
+          })
+          .withFailureHandler(e => { busy(false); toast('Hmm \u2014 ' + (e.message || 'couldn\'t save profile')); })
+          .updateProfile(ctx.id, changes);
+        return;
+      }
+
+      closeForm();
+      if (ctx.id) run('updateRecord', [ctx.kind, ctx.id, changes], 'Saved \u2713');
+      else run('addRecord', [ctx.kind, changes], 'Added \u2713');
+    }
+    function deleteForm(){
+      if (!confirm('Delete this? This can\'t be undone.')) return;
+      const { kind, id } = formCtx;
+      closeForm();
+      run('deleteRecord', [kind, id], 'Deleted');
+    }
+
+    /* ---------------------------------------------------------- sharing */
+    function waLink(text){
+      return 'https://wa.me/?text=' + encodeURIComponent(text);
+    }
+    function shareDecision(id){
+      const x = DATA.decisions.find(d => d['Decision ID'] === id);
+      if (!x) return;
+      let text = `\ud83d\uddf3 Decided: ${x.Decision} \u2192 ${x['Final Choice'] || x.Status}! \ud83c\udf3f\ud83d\udc97`;
+      if (DATA.appUrl) text += `\n${DATA.appUrl}`;
+      window.open(waLink(text), '_blank');
+    }
+    function nudgeDecision(id){
+      const x = DATA.decisions.find(d => d['Decision ID'] === id);
+      if (!x) return;
+      const v = countVotes(id);
+      const waiting = activePeople().filter(p => !v.voters.includes(p));
+      let text = `\ud83d\udc40 Still need votes on "${x.Decision}"` +
+        (waiting.length ? ` \u2014 waiting on ${waiting.join(', ')}` : '') + ' \ud83d\udc8c';
+      if (DATA.appUrl) text += `\nVote here: ${DATA.appUrl}`;
+      window.open(waLink(text), '_blank');
+    }
+
+    /* --------------------------------------------------- event delegation */
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button,[data-goto],[data-calday],[data-meter]');
+      if (!t) return;
+      const d = t.dataset;
+
+      if (d.meter !== undefined) {
+        const dd = DATA.decisions, tt = DATA.tasks,
+              ss = DATA.shopping.filter(x => x['Order Status'] !== 'Cancelled');
+        return toast(`\ud83c\udf75 ${dd.filter(x=>x.Status==='Decided').length}/${dd.length} decided \u00b7 ${tt.filter(x=>x.Status==='Done').length}/${tt.length} tasks done \u00b7 ${ss.filter(x=>x['Received?']==='Yes').length}/${ss.length} items received`);
+      }
+
+      if (d.nav) return showView(d.nav, t);
+      if (d.seg) { shopSeg = d.seg; return renderShopping(); }
+      if (d.pseg) { planSeg = d.pseg; return renderWeekend(); }
+      if (t.id === 'refreshChip') return load('Refreshed \ud83c\udf3f');
+      if (t.id === 'helpChip') return $('helpOverlay').classList.add('open');
+      if (d.closehelp) return $('helpOverlay').classList.remove('open');
+      if (t.id === 'snapAdd') return $('photoInput').click();
+      if (d.pick) {
+        USER = d.pick;
+        localStorage.setItem('bachUser', USER);
+        $('pickerOverlay').classList.remove('open');
+        greet(); renderAll();
+        return toast(`Hi ${USER}! \ud83d\udc97`);
+      }
+      if (d.emojipick) {
+        const inp = document.querySelector(`#formFields [name="${CSS.escape(d.target)}"]`);
+        if (inp) inp.value = d.emojipick;
+        return;
+      }
+      if (d.swatchpick) {
+        const inp = document.querySelector(`#formFields [name="${CSS.escape(d.target)}"]`);
+        if (inp) inp.value = d.swatchpick;
+        t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === t));
+        return;
+      }
+      if (d.multipick) {
+        const inp = document.querySelector(`#formFields [name="${CSS.escape(d.target)}"]`);
+        if (inp) {
+          let sel = splitNames(inp.value);
+          sel = sel.includes(d.multipick) ? sel.filter(p => p !== d.multipick) : sel.concat(d.multipick);
+          inp.value = sel.join(', ');
+          t.classList.toggle('on');
+        }
+        return;
+      }
+      if (d.addopt) {
+        $('optRows').insertAdjacentHTML('beforeend', optRowHtml('', ''));
+        return;
+      }
+      if (d.rmopt) { t.closest('.opt-row').remove(); return; }
+      if (d.calnav) {
+        calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(d.calnav), 1);
+        return renderCalendar();
+      }
+      if (d.calday) { calSel = d.calday; return renderCalendar(); }
+      if (d.pingchat) {
+        const text = buildDigest();
+        if (!text) return toast('Nothing due in the next 3 days \ud83c\udf3f');
+        return window.open(waLink(text), '_blank');
+      }
+      if (d.sharefinal) return window.open(waLink(buildFinalText()), '_blank');
+      if (d.pbopen) return openPbPicker();
+      if (d.pbpick) return openPlaybook(d.pbpick, '', '');
+      if (d.pbsuggest) return openPlaybook(d.pbsuggest, d.pbref, d.pbreflabel);
+      if (d.pbskip !== undefined) { PB_CTX.rows.splice(Number(d.pbskip), 1); return renderPbRows(); }
+      if (d.pbapply) return pbApply();
+      if (d.closepb) return $('pbOverlay').classList.remove('open');
+      if (d.smartscan) return smartScan();
+      if (d.closesmart) return $('smartOverlay').classList.remove('open');
+      if (d.smartskip !== undefined) {
+        SMART_PROPOSALS.splice(Number(d.smartskip), 1);
+        return renderSmart();
+      }
+      if (d.smartapply) return smartApply();
+      if (d.sugglink) {
+        const dEl = document.querySelector('#formFields [name="Depends On"]');
+        if (dEl) dEl.value = d.sugglink;
+        const box = $('depSugg');
+        if (box) box.innerHTML = '';
+        return;
+      }
+      if (d.nextstep) return openNext(d.nextstep, d.nlabel || d.nextstep, d.ndec === '1');
+      if (d.nextkind) return spawnNext(d.nextkind);
+      if (d.closenext) return $('nextOverlay').classList.remove('open');
+      if (d.openimport) {
+        IMPORT_ITEMS = [];
+        $('impText').value = '';
+        $('impResults').innerHTML = '';
+        $('importOverlay').classList.add('open');
+        return;
+      }
+      if (d.closeimport) return $('importOverlay').classList.remove('open');
+      if (d.impskip !== undefined) {
+        IMPORT_ITEMS[Number(d.impskip)].skipped = true;
+        return renderImportResults();
+      }
+      if (d.impgo) return analyzeChat();
+      if (d.imp !== undefined && d.impkind) return importAs(Number(d.imp), d.impkind);
+      if (d.checkoff) {
+        if (!USER) return showPicker();
+        busy(true);
+        google.script.run
+          .withSuccessHandler(res => {
+            load(res && res.allDone ? 'Everyone checked in \u2014 task complete! \ud83c\udf89'
+              : (res && res.checked ? 'Your part \u2713' : 'Check-off undone'), res && res.allDone);
+          })
+          .withFailureHandler(er => { busy(false); toast('Hmm \u2014 ' + (er.message || 'try again')); })
+          .toggleCheckoff(d.checkoff, USER);
+        return;
+      }
+      if (d.edit) return openForm(d.edit, d.id);
+      if (d.tfilter) { taskFilter = d.tfilter; return renderTasks(); }
+      if (d.sfilter) { shopFilter = d.sfilter; return renderShopping(); }
+
+      if (d.vote) {
+        if (!USER) return showPicker();
+        // Optimistic: update the UI instantly, save in the background.
+        const prev = (DATA.votes || []).find(v => v['Decision ID'] === d.vote && v.Voter === USER);
+        if (prev) prev.Choice = d.choice;
+        else DATA.votes.push({ 'Decision ID': d.vote, 'Voter': USER, 'Choice': d.choice, 'Timestamp': '' });
+        renderDecisions(); renderAttention();
+        confetti(); toast('Vote counted \ud83d\uddf3');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.finalized) load(`That was the last vote! Decided: ${res.winner} \ud83c\udf89`, true);
+            else if (res && res.tie) toast("Everyone's voted \u2014 it's a tie! Close & decide to break it.");
+          })
+          .withFailureHandler(() => { toast("That vote didn't save \u2014 refreshing"); load(); })
+          .castVote(d.vote, USER, d.choice);
+        return;
+      }
+      if (d.decide) {
+        const dec = DATA.decisions.find(x => x['Decision ID'] === d.decide);
+        const opts = getOptions(dec).map(o => o.label);
+        const v = countVotes(d.decide);
+        const total = activePeople().length;
+        if (v.total < total &&
+            !confirm(`Only ${v.total}/${total} have voted so far. Close voting early?\n\n(If everyone votes, it finalizes itself automatically.)`)) return;
+        let top = '', best = -1;
+        opts.forEach(o => { if ((v.byChoice[o] || 0) > best) { best = v.byChoice[o] || 0; top = o; } });
+        const choice = prompt('Final decision?', top || '');
+        if (choice === null) return;
+        const unlocks = countUnlocks(d.decide);
+        const msg = unlocks ? `Decided \u2713 \u2014 unlocked ${unlocks} next step${unlocks > 1 ? 's' : ''} \ud83d\udd13` : 'Decided \u2713';
+        return run('setDecisionStatus', [d.decide, 'Decided', choice], msg, true);
+      }
+      if (d.qfinal) {
+        if (!confirm(`Finalize "${d.qlabel}" as "${d.qwin}"?`)) return;
+        const unlocks = countUnlocks(d.qfinal);
+        const msg = unlocks ? `Decided \u2713 \u2014 unlocked ${unlocks} next step${unlocks > 1 ? 's' : ''} \ud83d\udd13` : 'Decided \u2713';
+        return run('setDecisionStatus', [d.qfinal, 'Decided', d.qwin], msg, true);
+      }
+      if (d.additin) {
+        return openForm('weekend', null, { 'Decision': d.additin, 'Plan': d.adlabel, 'Status': 'Book' });
+      }
+      if (d.addchoice) {
+        const label = prompt('New option?');
+        if (!label || !label.trim()) return;
+        const url = prompt('Link for it? (optional)') || '';
+        return run('addDecisionOption', [d.addchoice, label.trim(), url.trim()], 'Option added \u2728');
+      }
+      if (d.reopen) return run('setDecisionStatus', [d.reopen, 'Open', ''], 'Voting reopened');
+      if (d.share) return shareDecision(d.share);
+      if (d.nudge) return nudgeDecision(d.nudge);
+
+      if (d.taskdone) {
+        const unlocks = countUnlocks(d.taskdone);
+        const msg = unlocks ? `Done \u2713 \u2014 unlocked ${unlocks} next step${unlocks > 1 ? 's' : ''} \ud83d\udd13` : 'Nice \u2014 done \u2713';
+        return run('setTaskStatus', [d.taskdone, 'Done'], msg, true);
+      }
+      if (d.taskstart) return run('setTaskStatus', [d.taskstart, 'In Progress'], 'Started');
+      if (d.taskmine) return run('updateRecord', ['tasks', d.taskmine, { 'Owner': USER }], 'It\'s yours!');
+
+      if (d.claim) return run('updateRecord', ['shopping', d.claim, { 'Assigned Buyer': USER }], 'Claimed \ud83d\ude4b\u200d\u2640\ufe0f');
+      if (d.ordered) return run('updateRecord', ['shopping', d.ordered, { 'Order Status': 'Ordered' }], 'Marked ordered');
+      if (d.received) {
+        const unlocks = countUnlocks(d.received);
+        const msg = unlocks ? `Received \u2713 \u2014 unlocked ${unlocks} next step${unlocks > 1 ? 's' : ''} \ud83d\udd13` : 'Received \u2713';
+        return run('updateRecord', ['shopping', d.received, { 'Order Status': 'Ordered', 'Received?': 'Yes' }], msg, true);
+      }
+
+      if (d.bring) return run('updateRecord', ['packing', d.bring, { "Who's Bringing": USER }], 'You\'re bringing it \ud83c\udf92');
+      if (d.packed) return run('updateRecord', ['packing', d.packed, { 'Status': 'Packed' }], 'Packed \u2713', true);
+
+      if (d.receipt) {
+        pendingReceiptId = d.receipt;
+        return $('receiptInput').click();
+      }
+      if (d.delphoto) {
+        if (!confirm('Delete this snap for everyone?')) return;
+        return run('deletePhoto', [d.delphoto], 'Snap deleted');
+      }
+
+      if (t.id === 'formSave') return saveForm();
+      if (t.id === 'formDelete') return deleteForm();
+
+      if (d.goto) return goto(d.goto);
+    });
+
+    // Safety net: if anything unexpected throws, never leave the spinner stuck.
+    window.addEventListener('error', () => busy(false));
+    window.addEventListener('unhandledrejection', () => busy(false));
+
+    $('photoInput').addEventListener('change', e => {
+      handlePhoto(e.target.files[0]);
+      e.target.value = '';
+    });
+    $('receiptInput').addEventListener('change', e => {
+      handleReceipt(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    load();
+  </script>
+</body>
+</html>
